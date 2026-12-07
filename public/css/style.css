@@ -516,3 +516,60 @@ svg .bub.b2 { animation-delay: .4s; } svg .bub.b3 { animation-delay: .8s; }
   .gband { opacity: .9; transform: translateY(var(--d)); animation: none !important; }
   .gdrop, .scanline { display: none; }
 }
+
+/* ================= רמת חטיבת ביניים ================= */
+/* בחירת רמה במסך הפתיחה */
+.lvl { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; }
+.lvl legend { padding: 0; margin-bottom: 7px; font: 700 15.5px var(--body); }
+.lvl > small { font-size: 13px; color: var(--sub); }
+.lvlrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lvlrow input { position: absolute; opacity: 0; }
+.lvlrow span { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1.5px solid #D5D0C0; border-radius: 14px; background: #fff; font: 700 16px var(--head); transition: border-color .2s, background .2s; }
+.lvlrow input:checked + span { border-color: var(--teal-d); background: #E3F6F3; box-shadow: 0 0 0 3px rgba(20, 184, 166, .3); }
+.lvlrow input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* מילון מונחים */
+.term { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: help; text-decoration: underline dotted; text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.term:hover, .term:focus-visible { background: rgba(20, 184, 166, .16); border-radius: 4px; outline: none; }
+.modal.gloss .modal-card h2 { margin: 0; font-size: 24px; }
+.modal.gloss .modal-card p { margin: 0; font-size: 18px; }
+.modal.gloss .tagnum { align-self: flex-start; }
+
+/* עמדה 1: מה בודקים לכל לקוח */
+.cust .check { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; line-height: 1.2; color: var(--night); background: var(--teal-l); border-radius: 99px; padding: 4px 8px 4px 9px; }
+.cust .check .ui { width: 13px; height: 13px; flex: none; }
+.checktitle { margin: 0; font-size: 15px; color: var(--teal-l); }
+
+/* עמדה 2: מילון הקוד */
+.dict h2 { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+.dict .fine { margin: 4px 0 12px; }
+.dgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+.dgroup { border: 1.5px solid #DCD6C6; border-radius: 14px; padding: 8px; transition: border-color .25s, box-shadow .25s, background .25s; }
+.dgroup.hl { border-color: var(--amber); background: #FFF6E3; box-shadow: 0 0 0 3px rgba(245, 158, 11, .3); }
+.dgroup > .b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font: 700 15px var(--mono); margin-bottom: 6px; }
+.dgroup ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.dgroup li { display: flex; align-items: center; gap: 8px; font-size: 16px; min-height: 30px; }
+.dgroup li .mono { font-weight: 700; letter-spacing: .06em; }
+.dgroup li i { font-style: normal; color: var(--sub); }
+.dgroup li b { display: inline-flex; align-items: center; gap: 4px; font-size: 17px; }
+.dgroup li b small { font: 700 12px var(--body); color: var(--red-d); }
+.dgroup li .stop, .dgroup li svg { width: 20px; height: 20px; }
+
+/* פסק הדין: נימוקים לבחירה */
+.reasons { display: flex; flex-direction: column; gap: 6px; }
+.reasons .rlabel { font-weight: 700; font-size: 15.5px; }
+.reasons .rlabel small { font-weight: 400; color: var(--sub); }
+.reasons label { display: block; }
+.reasons input { position: absolute; opacity: 0; }
+.reasons label > span { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px; border: 1.5px solid rgba(15, 27, 45, .35); border-radius: 12px; background: rgba(250, 250, 247, .55); font-size: 16px; line-height: 1.35; transition: background .2s, border-color .2s; }
+.reasons label > span::before { content: ''; flex: none; width: 20px; height: 20px; border: 2px solid var(--night); border-radius: 6px; background: #fff center/14px no-repeat; }
+.reasons input:checked + span { border-color: var(--night); background: #fff; }
+.reasons input:checked + span::before { background-color: var(--night); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314B8A6' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.reasons input:focus-visible + span { outline: 3px solid var(--amber-d); outline-offset: 2px; }
+
+/* כרטיס יציאה: פתיחי משפטים */
+.starters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.starters small { width: 100%; color: var(--sub); font-size: 14px; }
+.starter { font: 500 15px var(--body); color: var(--teal-d); background: #E3F6F3; border: 1.5px solid rgba(11, 110, 99, .35); border-radius: 99px; padding: 8px 14px; min-height: 44px; text-align: start; }
+.starter:hover { background: #D0F0EB; }
+.exit .tagnum { align-self: flex-start; }

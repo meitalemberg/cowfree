@@ -8,6 +8,8 @@
   const root = $('#t'), over = $('#over');
   const TK = 'cowfree.teacher', IMG = 'cowfree.label', MK = 'cowfree.marks';
   const STUCK_MS = 7 * 60000;
+  const LEVELS = [['ms', 'חטיבת ביניים', 'כיתות ח׳–ט׳: טקסט קצר, מילון קוד, מילון מונחים'], ['hs', 'תיכון', 'כיתה י׳: הגרסה המלאה']];
+  const levelName = k => (LEVELS.find(l => l[0] === k) || LEVELS[1])[1];
 
   /* רשימת רכיבים לדוגמה לשקף 2. החליפו ברשימה מהתווית האמיתית שלכם. */
   const INGREDIENTS = ['מים', 'חלבון חלב מתסיסה (בטא-לקטוגלובולין)', 'שמן צמחי', 'סוכר', 'סיבים תזונתיים', 'סידן פוספט', 'מלח', 'מווסת חומציות', 'מייצב', 'חומר מתחלב', 'חומרי טעם וריח', 'ויטמין D', 'ויטמין B12'];
@@ -32,11 +34,12 @@
   function landing() {
     root.innerHTML = `<section class="landing"><div class="stamp red tilt">מסך מורה</div><p class="kicker">המעבדה לבטיחות מזון</p>
       <h1>תיק חקירה מס׳ <bdi>0418</bdi></h1><p class="sub">הקפוצ'ינו שלא היה אמור להזיק · חדר בריחה של 30 דקות</p>
+      <fieldset class="lvlpick"><legend>רמת הקושי</legend>${LEVELS.map(([k, l, d], i) => `<label><input type="radio" name="lvl" value="${k}" ${i ? '' : 'checked'}><span><b>${l}</b><small>${d}</small></span></label>`).join('')}</fieldset>
       <button class="btn" id="new">שיעור חדש</button>
       <p class="fine">נוצר קוד כניסה בן 4 ספרות וקוד QR להקרנה. נשמרים רק שמות צוותים ותשובות.</p></section>`;
     $('#new').onclick = async () => {
       try {
-        const d = await api('/api/session', {});
+        const d = await api('/api/session', { level: ($('input[name=lvl]:checked') || {}).value || 'ms' });
         T = { code: d.code, key: d.key }; localStorage.setItem(TK, JSON.stringify(T));
         tab = 'lobby'; shell(); poll();
       } catch (e) { flash('לא הצלחנו לפתוח שיעור. השרת רץ?'); }
@@ -49,6 +52,7 @@
         <div class="brand"><b>תיק <bdi>0418</bdi></b><span>מסך מורה</span></div>
         <div class="codechip">קוד שיעור <b class="mono" dir="ltr">${esc(T.code)}</b></div>
         <div class="chip" id="status"></div>
+        <button class="chip lvlchip" id="b-level" title="אפשר לשנות עד שלוחצים התחילו משחק"></button>
         <div class="ctrl">
           <button class="tb primary" id="b-start"></button>
           <button class="tb" id="b-1" title="מוסיף דקה לכל הצוותים">+1 דק׳</button>
@@ -63,6 +67,11 @@
       <main id="tmain"></main>`;
     $$('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; lastJson = ''; paint(); });
     $('#b-start').onclick = () => ctl(!st || !st.started ? 'start' : st.paused ? 'resume' : 'pause');
+    $('#b-level').onclick = () => {
+      if (!st || st.started) return;
+      const to = st.level === 'ms' ? 'hs' : 'ms';
+      if (confirm(`להחליף את רמת הקושי ל"${levelName(to)}"? הטלפונים יתעדכנו מיד.`)) ctl('level', { value: to });
+    };
     $('#b-1').onclick = () => ctl('addMin', { value: 1 });
     $('#b-5').onclick = () => ctl('addMin', { value: 5 });
     $('#b-twist').onclick = openTwist;
@@ -104,6 +113,9 @@
     const s = $('#status');
     s.textContent = !st.started ? 'ממתין להתחלה' : st.paused ? 'מושהה' : 'המשחק רץ';
     s.className = 'chip ' + (!st.started ? '' : st.paused ? 'warn' : 'good');
+    const lb = $('#b-level');
+    lb.textContent = 'רמה: ' + levelName(st.level) + (st.started ? '' : ' ⇄');
+    lb.disabled = st.started;
     $('#b-start').textContent = !st.started ? '▶ התחילו משחק' : st.paused ? '▶ המשך' : '❚❚ השהיה';
     $('#b-exit').textContent = st.exitReleased ? 'כרטיס היציאה שוחרר ✓' : 'שחרור כרטיס יציאה';
     $('#b-exit').classList.toggle('on', st.exitReleased);

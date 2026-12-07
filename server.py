@@ -81,7 +81,10 @@ def lan_ips():
     return [ip for ip in ips if not ip.startswith("127.")]
 
 
-def new_session():
+LEVELS = ("ms", "hs")  # ms = חטיבת ביניים, hs = תיכון
+
+
+def new_session(level="ms"):
     for _ in range(500):
         code = "%04d" % random.randint(1000, 9999)
         if code not in sessions:
@@ -91,6 +94,7 @@ def new_session():
         "key": secrets.token_urlsafe(18),
         "createdAt": now_ms(),
         "epoch": 1,
+        "level": level if level in LEVELS else "ms",
         "started": False,
         "paused": False,
         "pausedAt": 0,
@@ -155,6 +159,7 @@ def public_state(s, team=None):
     return {
         "ok": True,
         "epoch": s["epoch"],
+        "level": s.get("level", "hs"),
         "started": s["started"],
         "paused": s["paused"],
         "extraMin": s["extraMin"],
@@ -179,6 +184,11 @@ def control(s, body):
         gap = now - s.get("pausedAt", now)
         for t in s["teams"].values():
             t["stationSince"] += gap
+    elif action == "level" and not s["started"]:
+        lv = body.get("value")
+        if lv not in LEVELS:
+            return False
+        s["level"] = lv
     elif action == "addMin":
         s["extraMin"] = max(0, min(60, s["extraMin"] + _n(body.get("value"), 0, 30)))
     elif action == "skip":
@@ -290,7 +300,7 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 if len(sessions) > 300:
                     return self.send_json({"ok": False, "error": "busy"}, 503)
-                s = new_session()
+                s = new_session(body.get("level"))
                 touch()
                 return self.send_json({"ok": True, "code": s["code"], "key": s["key"]})
         if len(parts) == 4 and parts[:2] == ["api", "session"]:

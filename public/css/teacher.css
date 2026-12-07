@@ -141,3 +141,15 @@ tr.gone .tname { opacity: .55; }
 .answer { font: 700 clamp(28px, 4.4vw, 60px) var(--head); color: var(--night); background: var(--teal); border-radius: 16px; text-align: center; padding: 1.6vh 2vw; margin: 0; animation: land2 .4s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes land2 { from { transform: scale(1.4); opacity: 0; } }
 @media (max-width: 760px) { .yossi { flex-direction: column; } .yossi .art { width: 100%; } .cols { gap: 10px; } }
+
+/* רמת קושי */
+.lvlpick { border: 0; padding: 0; margin: 0 0 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 460px; }
+.lvlpick legend { font: 700 15px var(--head); color: #9FB0C6; margin-bottom: 8px; padding: 0; width: 100%; }
+.lvlpick input { position: absolute; opacity: 0; }
+.lvlpick span { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; cursor: pointer; text-align: start; min-height: 100%; transition: border-color .2s, background .2s; }
+.lvlpick b { font: 700 18px var(--head); color: var(--milk); }
+.lvlpick small { font-size: 13px; color: #9FB0C6; line-height: 1.35; }
+.lvlpick input:checked + span { border-color: var(--teal); background: #123B3F; }
+.lvlpick input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
+.lvlchip { background: none; cursor: pointer; font-family: inherit; }
+.lvlchip:disabled { cursor: default; opacity: .85; }
