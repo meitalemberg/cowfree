@@ -151,9 +151,10 @@
     filter: 'משפך סינון מעל בקבוק, וסביבו טיפת שמן, קוביית סוכר וסמל Ca',
   };
   const step = k => svg(stepLabels[k], '0 0 72 72', stepInner[k], 'stepart');
+  // פס הייצור מצויר משמאל לימין ומשוקף כולו, כך שהוא נקרא מימין לשמאל
   const line = svg('פס הייצור המלא: העתקת הגן, הכנסה למיקרואורגניזם, ריבוי במיכל, הפרשת החלבון, סינון ובקבוק שמתמלא', '0 0 350 96',
-    ['copy', 'insert', 'grow', 'secrete'].map((k, i) => `<g transform="translate(${4 + i * 70} 16) scale(.72)">${stepInner[k]}</g>` + arrow(58 + i * 70, 42, 70 + i * 70, 'flow')).join('') +
-    `<g transform="translate(316 46)">${bottle(0, 0, 1.25, `<clipPath id="bfill"><path d="M-11-4l6-9h10l6 9v24h-22z"/></clipPath><rect class="fillup" x="-12" y="-14" width="24" height="36" fill="${T}" opacity=".75" clip-path="url(#bfill)"/>`)}</g>`, 'wide lineart');
+    '<g transform="translate(350 0) scale(-1 1)">' + ['copy', 'insert', 'grow', 'secrete'].map((k, i) => `<g transform="translate(${4 + i * 70} 16) scale(.72)">${stepInner[k]}</g>` + arrow(58 + i * 70, 42, 70 + i * 70, 'flow')).join('') +
+    `<g transform="translate(316 46)">${bottle(0, 0, 1.25, `<clipPath id="bfill"><path d="M-11-4l6-9h10l6 9v24h-22z"/></clipPath><rect class="fillup" x="-12" y="-14" width="24" height="36" fill="${T}" opacity=".75" clip-path="url(#bfill)"/>`)}</g></g>`, 'wide lineart');
 
   /* ---------- עמדה 4: אנימציית ג'ל ---------- */
   const gelAnim = svg('ג\'ל: טיפה נכנסת לבאר, וחלבונים בגדלים שונים רצים למטה. הקטנים מגיעים רחוק, הגדולים נשארים למעלה', '0 0 240 190',
