@@ -409,6 +409,8 @@ input:focus, textarea:focus { outline: none; border-color: var(--teal-d); box-sh
 .handle { width: 44px; height: 60px; flex: none; border: 0; background: #ECE9DD; border-radius: 12px; touch-action: none; cursor: grab; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
 .handle i { width: 18px; height: 2.500px; border-radius: 2px; background: var(--night); }
 .scard.dragging { z-index: 6; outline: 2.500px solid var(--teal); box-shadow: 0 30px 44px -14px rgba(0, 0, 0, .85); }
+.facts { margin: 6px 0 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 8px; }
+.facts li { line-height: 1.45; }
 .letters { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
 .letters span { width: 48px; height: 54px; border: 1.500px dashed rgba(20, 184, 166, .8); border-radius: 12px; background: rgba(20, 184, 166, .07); display: grid; place-items: center; font: 700 26px/1 var(--head); }
 
@@ -420,7 +422,12 @@ input:focus, textarea:focus { outline: none; border-color: var(--teal-d); box-sh
 .lanecount { font-size: 13.500px; color: var(--ink2); margin-top: 8px; font-variant-numeric: tabular-nums; }
 .gel { width: 100%; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .gel-bg { fill: #DCE7EE; }
-.well { fill: var(--night); opacity: .35; }
+.well { fill: #fff; stroke: var(--night); stroke-width: 1.500; stroke-dasharray: 4 3; opacity: .8; }
+.well-t { font: 600 10px/1 var(--body, sans-serif); fill: var(--night); opacity: .7; pointer-events: none; }
+.wellnote { font-size: 14.500px; background: rgba(245, 158, 11, .1); border-inline-start: 3px solid var(--amber); padding: 6px 10px; border-radius: 8px; }
+.rtrack { cursor: ns-resize; touch-action: none; }
+.rtrack path { stroke: var(--night); stroke-width: 3; stroke-linecap: round; opacity: .12; }
+.gel.dragging .knob-c { fill: var(--teal); }
 .guide { stroke: var(--night); opacity: .08; }
 .band { cursor: pointer; }
 .band .ink { fill: #14305C; opacity: .85; }

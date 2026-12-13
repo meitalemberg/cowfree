@@ -443,7 +443,8 @@
 
   /* ================= 6. עמדות ================= */
   const STEPS = [['brief', 'תדריך'], ['task', 'משימה'], ['code', 'קוד']];
-  const hasBrief = n => n !== 3;
+  // לעמדה 3 יש תדריך רק אם יש לה טקסט תדריך בתוכן
+  const hasBrief = n => n !== 3 || !!SD(3).brief;
   // שלבי העמדה. cur הוא השלב הנוכחי; כל מה שלפניו מסומן כהושלם
   const stepsHtml = (n, cur) => {
     const list = STEPS.filter(([k]) => hasBrief(n) || k !== 'brief'), at = list.findIndex(([k]) => k === cur);
@@ -487,6 +488,7 @@
     if (n === 1) body = carousel();
     if (n === 2) body = `<article class="card info">${ART.pipeline}${D.brief.map(p => `<p>${gloss(p)}</p>`).join('')}</article>`;
     if (n === 5) body = labBrief(D);
+    if (n === 3) body = factsCard(D);
     if (n === 4) body = `<article class="card info"><div class="gelanim-wrap">${ART.gelAnim}</div>${D.brief.map(p => `<p>${gloss(p)}</p>`).join('')}<p class="rule"><b>הכלל:</b> ${esc(D.rule)}</p></article>`;
     app.innerHTML = `<section class="screen station brief">${stHead(n, 'brief')}${body}<button class="btn" id="to-task">למשימה${ART.ui.next}</button></section>`;
     if (n === 1) bindCarousel(app);
@@ -694,6 +696,8 @@
   }
 
   /* ----- עמדה 3 ----- */
+  // תדריך פס הייצור: פסקת פתיחה ורשימת עובדות מהמפעל
+  const factsCard = D => `<article class="card info">${D.brief.map(p => `<p>${gloss(p)}</p>`).join('')}${D.facts ? `<ul class="facts">${D.facts.map(f => `<li>${gloss(f)}</li>`).join('')}</ul>` : ''}</article>`;
   function task3() {
     const D = SD(3), st = S.stations[3];
     const order = st.data.order = st.data.order || D.cards.map(c => c.id);
@@ -701,7 +705,8 @@
     return `<p class="inst">${esc(D.instruction)}</p>
       <ol class="sort" id="sort">${order.map(id => `<li class="scard" data-id="${id}"><span class="tagletter" aria-label="האות ${by[id].letter}">${by[id].letter}</span><p>${esc(by[id].text)}</p>${ART.step(id)}
         <button class="handle" aria-label="גררו כדי לשנות מיקום. אפשר גם במקשי החיצים למעלה ולמטה"><i></i><i></i><i></i></button></li>`).join('')}</ol>
-      <div class="letters" id="letters" aria-label="האותיות לפי הסדר הנוכחי" aria-live="polite"></div>`;
+      <div class="letters" id="letters" aria-label="האותיות לפי הסדר הנוכחי" aria-live="polite"></div>
+      ${D.brief ? `<button class="linkbtn" id="reread">${ART.ui.doc}קראו שוב את העובדות מהמפעל</button>` : ''}`;
   }
   function bind3() {
     const D = SD(3), st = S.stations[3], list = $('#sort');
@@ -712,6 +717,8 @@
       saveLocal();
     };
     sync3();
+    const rr = $('#reread');
+    if (rr) rr.onclick = () => modal(`${factsCard(D)}<button class="btn ghost" data-close>חזרה למשימה</button>`, 'reread');
     const GAP = 10;
     let drag = null;
     list.addEventListener('pointerdown', e => {
@@ -742,7 +749,8 @@
   }
 
   /* ----- עמדה 4 ----- */
-  const GEL = { W: 320, H: 412, lanes: [60, 150, 240], y: l => 50 + (l - 1) * 30 };
+  // RX: מכאן ימינה (מחוץ לג'ל) כל נגיעה גוררת את סרגל ההשוואה
+  const GEL = { W: 320, H: 412, RX: 286, lanes: [60, 150, 240], y: l => 50 + (l - 1) * 30 };
   function gelSvg(marks, result) {
     const D = SD(4);
     let bands = '';
@@ -761,7 +769,8 @@
     return `<svg class="gel ${result ? 'result' : ''}" id="gel" viewBox="0 0 ${result ? 290 : GEL.W} ${GEL.H}" role="img" aria-label="ג'ל עם שלושה מסלולים: חלב פרה, חלב ללא פרה ומשקה סויה. בכל מסלול פסים במרחקי הרצה שונים" xmlns="http://www.w3.org/2000/svg">
       <defs><filter id="soft" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>
       <rect x="6" y="6" width="278" height="${GEL.H - 12}" rx="10" class="gel-bg"/>
-      ${GEL.lanes.map(cx => `<rect x="${cx - 27}" y="14" width="54" height="10" rx="3" class="well"/><path d="M${cx - 45} 30V${GEL.H - 14}M${cx + 45} 30V${GEL.H - 14}" class="guide"/>`).join('')}
+      ${GEL.lanes.map(cx => `<rect x="${cx - 27}" y="11" width="54" height="16" rx="3" class="well"/><text x="${cx}" y="23" class="well-t" text-anchor="middle">באר</text><path d="M${cx - 45} 30V${GEL.H - 14}M${cx + 45} 30V${GEL.H - 14}" class="guide"/>`).join('')}
+      ${result ? '' : `<g class="rtrack"><rect x="${GEL.RX}" y="0" width="${GEL.W - GEL.RX}" height="${GEL.H}" fill="transparent"/><path d="M302 34V${GEL.H - 22}"/></g>`}
       ${bands}${extra}</svg>`;
   }
   const laneHead = () => `<div class="lanehead" dir="ltr">${SD(4).lanes.map(l => `<div>${ART.drink(l.key)}<small dir="rtl">${l.name}</small></div>`).join('')}</div>`;
@@ -769,6 +778,7 @@
     const D = SD(4), st = S.stations[4];
     st.data.marks = st.data.marks || {};
     return `<p class="inst">${esc(D.instruction)}</p>
+      ${D.wellNote ? `<p class="inst wellnote">${gloss(D.wellNote)}</p>` : ''}
       <div class="gelwrap">${laneHead()}${gelSvg(st.data.marks)}
         <div class="lanecount" dir="ltr" id="counts">${D.lanes.map(l => `<div dir="rtl" data-lane="${l.key}"></div>`).join('')}</div>
         <p class="note">${esc(D.note)}</p></div>
@@ -797,15 +807,24 @@
       $$('.band', gel).forEach(b => b.classList.toggle('lit', GEL.y(+b.dataset.l) === y));
     };
     setRuler(st.data.ruler || 200);
+    /* גרירת הסרגל: מהכפתור או מכל הפס שמימין לג'ל. בזמן הגרירה הדף לא נגלל,
+       אחרת בטלפון הג'ל זז מתחת לאצבע ביחד עם הסרגל */
+    const svgPt = (x, y) => { const r = gel.getBoundingClientRect(); return { x: (x - r.left) * (GEL.W / r.width), y: (y - r.top) * (GEL.H / r.height) }; };
+    const inZone = (target, x, y) => !!(target && target.closest && target.closest('#knob')) || svgPt(x, y).x >= GEL.RX;
     let dragging = false;
-    knob.addEventListener('pointerdown', e => { dragging = true; knob.setPointerCapture(e.pointerId); e.preventDefault(); });
-    knob.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const r = gel.getBoundingClientRect();
-      setRuler((e.clientY - r.top) * (GEL.H / r.height));
+    gel.addEventListener('pointerdown', e => {
+      if (!inZone(e.target, e.clientX, e.clientY)) return;
+      dragging = true; e.preventDefault();
+      try { gel.setPointerCapture(e.pointerId); } catch (err) { /* לא נתמך */ }
+      gel.classList.add('dragging');
+      setRuler(svgPt(e.clientX, e.clientY).y);
     });
-    const up = () => { if (dragging) { dragging = false; saveLocal(); } };
-    knob.addEventListener('pointerup', up); knob.addEventListener('pointercancel', up);
+    gel.addEventListener('pointermove', e => { if (dragging) setRuler(svgPt(e.clientX, e.clientY).y); });
+    const up = () => { if (dragging) { dragging = false; gel.classList.remove('dragging'); saveLocal(); } };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => gel.addEventListener(t, up));
+    // ספארי ב-iPhone מתעלם מ-touch-action על רכיבי SVG, אז עוצרים את הגלילה ידנית
+    gel.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && inZone(e.target, t.clientX, t.clientY)) e.preventDefault(); }, { passive: false });
+    gel.addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, { passive: false });
     knob.addEventListener('keydown', e => {
       if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
       e.preventDefault();

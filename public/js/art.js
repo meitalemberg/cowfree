@@ -157,7 +157,7 @@
 
   /* ---------- עמדה 4: אנימציית ג'ל ---------- */
   const gelAnim = svg('ג\'ל: טיפה נכנסת לבאר, וחלבונים בגדלים שונים רצים למטה. הקטנים מגיעים רחוק, הגדולים נשארים למעלה', '0 0 240 190',
-    `<rect x="60" y="14" width="120" height="166" rx="8" fill="#DCE7EE" ${O}/><rect x="96" y="22" width="48" height="10" rx="3" fill="${N}" opacity=".35"/>
+    `<rect x="60" y="14" width="120" height="166" rx="8" fill="#DCE7EE" ${O}/><rect x="96" y="20" width="48" height="12" rx="3" fill="#fff" stroke="${N}" stroke-width="1.5" stroke-dasharray="4 3"/>
      <path class="gdrop" d="M120 0c-5 7-7 10-7 13a7 7 0 0 0 14 0c0-3-2-6-7-13z" fill="${T}"/>
      <rect class="gband g1" x="94" y="26" width="52" height="11" rx="5.500" fill="${N}"/><rect class="gband g2" x="98" y="26" width="44" height="9" rx="4.500" fill="${N}"/><rect class="gband g3" x="102" y="26" width="36" height="7" rx="3.500" fill="${N}"/><rect class="gband g4" x="106" y="26" width="28" height="6" rx="3" fill="${N}"/>
      <path d="M196 34v132M190 158l6 9 6-9" fill="none" stroke="${M}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` +
