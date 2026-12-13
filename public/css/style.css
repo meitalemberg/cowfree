@@ -606,4 +606,3 @@ svg .bub.b2 { animation-delay: .4s; } svg .bub.b3 { animation-delay: .8s; }
 .reveal5 p { margin: 6px 0 0; }
 .rack { display: flex; justify-content: center; gap: 10px; }
 .rack .tube { width: 38px; height: 104px; }
-.legal .vq { font-size: 17px; font-weight: 600; margin: 4px 0 10px; line-height: 1.45; }
