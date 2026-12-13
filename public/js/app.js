@@ -769,7 +769,7 @@
     return `<svg class="gel ${result ? 'result' : ''}" id="gel" viewBox="0 0 ${result ? 290 : GEL.W} ${GEL.H}" role="img" aria-label="ג'ל עם שלושה מסלולים: חלב פרה, חלב ללא פרה ומשקה סויה. בכל מסלול פסים במרחקי הרצה שונים" xmlns="http://www.w3.org/2000/svg">
       <defs><filter id="soft" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>
       <rect x="6" y="6" width="278" height="${GEL.H - 12}" rx="10" class="gel-bg"/>
-      ${GEL.lanes.map(cx => `<rect x="${cx - 27}" y="11" width="54" height="16" rx="3" class="well"/><text x="${cx}" y="23" class="well-t" text-anchor="middle">באר</text><path d="M${cx - 45} 30V${GEL.H - 14}M${cx + 45} 30V${GEL.H - 14}" class="guide"/>`).join('')}
+      ${GEL.lanes.map(cx => `<path d="M${cx - 45} 30V${GEL.H - 14}M${cx + 45} 30V${GEL.H - 14}" class="guide"/>`).join('')}
       ${result ? '' : `<g class="rtrack"><rect x="${GEL.RX}" y="0" width="${GEL.W - GEL.RX}" height="${GEL.H}" fill="transparent"/><path d="M302 34V${GEL.H - 22}"/></g>`}
       ${bands}${extra}</svg>`;
   }
@@ -778,7 +778,6 @@
     const D = SD(4), st = S.stations[4];
     st.data.marks = st.data.marks || {};
     return `<p class="inst">${esc(D.instruction)}</p>
-      ${D.wellNote ? `<p class="inst wellnote">${gloss(D.wellNote)}</p>` : ''}
       <div class="gelwrap">${laneHead()}${gelSvg(st.data.marks)}
         <div class="lanecount" dir="ltr" id="counts">${D.lanes.map(l => `<div dir="rtl" data-lane="${l.key}"></div>`).join('')}</div>
         <p class="note">${esc(D.note)}</p></div>

@@ -422,9 +422,6 @@ input:focus, textarea:focus { outline: none; border-color: var(--teal-d); box-sh
 .lanecount { font-size: 13.500px; color: var(--ink2); margin-top: 8px; font-variant-numeric: tabular-nums; }
 .gel { width: 100%; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .gel-bg { fill: #DCE7EE; }
-.well { fill: #fff; stroke: var(--night); stroke-width: 1.500; stroke-dasharray: 4 3; opacity: .8; }
-.well-t { font: 600 10px/1 var(--body, sans-serif); fill: var(--night); opacity: .7; pointer-events: none; }
-.wellnote { font-size: 14.500px; background: rgba(245, 158, 11, .1); border-inline-start: 3px solid var(--amber); padding: 6px 10px; border-radius: 8px; }
 .rtrack { cursor: ns-resize; touch-action: none; }
 .rtrack path { stroke: var(--night); stroke-width: 3; stroke-linecap: round; opacity: .12; }
 .gel.dragging .knob-c { fill: var(--teal); }
