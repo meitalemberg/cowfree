@@ -750,7 +750,7 @@
 
   /* ----- עמדה 4 ----- */
   // RX: מכאן ימינה (מחוץ לג'ל) כל נגיעה גוררת את סרגל ההשוואה
-  const GEL = { W: 320, H: 412, RX: 286, lanes: [60, 150, 240], y: l => 50 + (l - 1) * 30 };
+  const GEL = { W: 320, H: 412, RX: 280, lanes: [60, 150, 240], y: l => 50 + (l - 1) * 30 };
   function gelSvg(marks, result) {
     const D = SD(4);
     let bands = '';
@@ -778,7 +778,7 @@
     const D = SD(4), st = S.stations[4];
     st.data.marks = st.data.marks || {};
     return `<p class="inst">${esc(D.instruction)}</p>
-      <div class="gelwrap">${laneHead()}${gelSvg(st.data.marks)}
+      <div class="gelwrap">${laneHead()}<div class="gelbox">${gelSvg(st.data.marks)}<div class="rzone" id="rzone" aria-hidden="true"></div></div>
         <div class="lanecount" dir="ltr" id="counts">${D.lanes.map(l => `<div dir="rtl" data-lane="${l.key}"></div>`).join('')}</div>
         <p class="note">${esc(D.note)}</p></div>
       <ol class="card qs">${D.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
@@ -806,24 +806,24 @@
       $$('.band', gel).forEach(b => b.classList.toggle('lit', GEL.y(+b.dataset.l) === y));
     };
     setRuler(st.data.ruler || 200);
-    /* גרירת הסרגל: מהכפתור או מכל הפס שמימין לג'ל. בזמן הגרירה הדף לא נגלל,
-       אחרת בטלפון הג'ל זז מתחת לאצבע ביחד עם הסרגל */
-    const svgPt = (x, y) => { const r = gel.getBoundingClientRect(); return { x: (x - r.left) * (GEL.W / r.width), y: (y - r.top) * (GEL.H / r.height) }; };
-    const inZone = (target, x, y) => !!(target && target.closest && target.closest('#knob')) || svgPt(x, y).x >= GEL.RX;
+    /* גרירת הסרגל: אזור גרירה רגיל של HTML (לא של SVG) מעל הפס שמימין לג'ל, כולל הכפתור.
+       הוא חוסם גלילה של הדף בכל הדפדפנים, כך שהג'ל לא זז מתחת לאצבע בזמן הגרירה */
+    const zone = $('#rzone');
+    const svgY = y => { const r = gel.getBoundingClientRect(); return (y - r.top) * (GEL.H / r.height); };
     let dragging = false;
-    gel.addEventListener('pointerdown', e => {
-      if (!inZone(e.target, e.clientX, e.clientY)) return;
+    zone.addEventListener('pointerdown', e => {
       dragging = true; e.preventDefault();
-      try { gel.setPointerCapture(e.pointerId); } catch (err) { /* לא נתמך */ }
+      try { zone.setPointerCapture(e.pointerId); } catch (err) { /* לא נתמך */ }
       gel.classList.add('dragging');
-      setRuler(svgPt(e.clientX, e.clientY).y);
+      setRuler(svgY(e.clientY));
     });
-    gel.addEventListener('pointermove', e => { if (dragging) setRuler(svgPt(e.clientX, e.clientY).y); });
+    zone.addEventListener('pointermove', e => { if (dragging) { e.preventDefault(); setRuler(svgY(e.clientY)); } });
     const up = () => { if (dragging) { dragging = false; gel.classList.remove('dragging'); saveLocal(); } };
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => gel.addEventListener(t, up));
-    // ספארי ב-iPhone מתעלם מ-touch-action על רכיבי SVG, אז עוצרים את הגלילה ידנית
-    gel.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && inZone(e.target, t.clientX, t.clientY)) e.preventDefault(); }, { passive: false });
-    gel.addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, { passive: false });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => zone.addEventListener(t, up));
+    // גיבוי לדפדפנים שלא מכבדים touch-action: עוצרים את הגלילה ידנית
+    const stop = e => { if (e.cancelable) e.preventDefault(); };
+    zone.addEventListener('touchstart', stop, { passive: false });
+    zone.addEventListener('touchmove', stop, { passive: false });
     knob.addEventListener('keydown', e => {
       if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
       e.preventDefault();

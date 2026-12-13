@@ -422,7 +422,10 @@ input:focus, textarea:focus { outline: none; border-color: var(--teal-d); box-sh
 .lanecount { font-size: 13.500px; color: var(--ink2); margin-top: 8px; font-variant-numeric: tabular-nums; }
 .gel { width: 100%; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .gel-bg { fill: #DCE7EE; }
-.rtrack { cursor: ns-resize; touch-action: none; }
+.gelbox { position: relative; }
+/* אזור הגרירה של הסרגל: הפס שמימין לג'ל (12.5% האחרונים של רוחב ה-SVG, כמו GEL.RX) */
+.rzone { position: absolute; top: 0; bottom: 0; right: 0; width: 12.5%; touch-action: none; cursor: ns-resize; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: contain; }
+.rtrack { cursor: ns-resize; }
 .rtrack path { stroke: var(--night); stroke-width: 3; stroke-linecap: round; opacity: .12; }
 .gel.dragging .knob-c { fill: var(--teal); }
 .guide { stroke: var(--night); opacity: .08; }
