@@ -1,0 +1,239 @@
+/* ===== ערכת נושא בהירה בצבעי המגמה: תכלת, כחול, ירוק ===== */
+:root {
+  --bg: #F3F7FC; --surf: #FFFFFF; --ink: #0B2545; --navy: #134B8A; --blue: #1E88E5; --sky: #E3F0FD; --green: #0FA968; --green-l: #E2F6EC;
+  --teal: #1E88E5; --teal-d: #134B8A; --teal-l: #1673C7;
+  --line: #CFDCEB; --hair: rgba(19, 75, 138, .14); --panel: rgba(19, 75, 138, .05);
+  --ink2: #41607F; --ink3: #7189A6; --sub: #5B728D;
+  --paper: #E9F1FA; --paper-d: #D3E2F3;
+  --lift: 0 1px 2px rgba(11, 37, 69, .06), 0 14px 32px -16px rgba(11, 37, 69, .28);
+}
+html { background: var(--bg); }
+body { color: var(--ink); background: radial-gradient(120% 50% at 50% -10%, rgba(30, 136, 229, .14), transparent 60%), radial-gradient(80% 40% at 100% 100%, rgba(15, 169, 104, .08), transparent 70%), var(--bg) fixed; }
+body::before { background-image: linear-gradient(rgba(19, 75, 138, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(19, 75, 138, .06) 1px, transparent 1px); }
+::selection { background: var(--blue); color: #fff; }
+
+/* לוגו */
+.brandlogo { display: block; width: 168px; height: auto; margin: 0 auto -4px; }
+.toplogo { width: 34px; height: 34px; flex: none; object-fit: contain; }
+.brandfoot { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--sub); margin-top: 8px; }
+.brandfoot img { width: 28px; height: 28px; }
+
+/* כותרת ומד התקדמות */
+.top, .progress { background: rgba(255, 255, 255, .86); border-color: var(--hair); }
+.top { box-shadow: 0 6px 20px -14px rgba(11, 37, 69, .35); }
+.timer { background: var(--sky); border-color: rgba(30, 136, 229, .25); color: var(--navy); }
+.timer .ui { color: var(--blue); }
+.timer.over { color: var(--red-d); }
+.iconbtn { background: var(--surf); color: var(--ink2); }
+.iconbtn:hover, .iconbtn[aria-pressed="true"] { color: var(--ink); background: var(--sky); }
+.pg i { background: var(--surf); }
+.pg.cur { color: var(--blue); }
+.pg.cur i { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(30, 136, 229, .16); }
+.pg.done { color: var(--green); }
+.pg.done i { background: var(--green); border-color: var(--green); color: #fff; }
+.pg.done + .pg::before { background: var(--green); }
+
+/* כפתורים, כרטיסים, שדות */
+.btn { background: linear-gradient(135deg, #2D9BF0, var(--blue) 55%, var(--navy)); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 14px 26px -14px rgba(19, 75, 138, .8); }
+.btn:disabled { background: #E3EAF2; color: var(--ink3); box-shadow: inset 0 0 0 1px var(--line); }
+.btn.amber { color: var(--ink); }
+.card { background: var(--surf); color: var(--ink); box-shadow: var(--lift); border: 1px solid var(--hair); }
+.panel, .ev, .gelwrap, .cust { background: var(--surf); border-color: var(--hair); box-shadow: var(--lift); }
+.linkbtn { background: var(--surf); color: var(--blue); }
+.linkbtn:hover { background: var(--sky); }
+.paper { background: var(--surf); }
+input:not([type=radio]), textarea, .iconpick span, .lvlrow span { border-color: #C9D7E6; }
+input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(30, 136, 229, .22); }
+.iconpick input:checked + span, .lvlrow input:checked + span { border-color: var(--blue); background: var(--sky); box-shadow: 0 0 0 3px rgba(30, 136, 229, .25); }
+.iconpick input:checked + span::after { background-color: var(--blue); }
+.tagnum { background: var(--navy); color: #fff; }
+.kicker { color: var(--blue); }
+.toast { background: var(--ink); color: #fff; }
+.overlay { background: rgba(243, 247, 252, .92); }
+.overlay h2 { color: var(--ink); }
+.modal { background: rgba(11, 37, 69, .45); }
+.modal-card { background: var(--surf); }
+.modal.reread .modal-card { background: var(--surf); color: var(--ink); }
+.hint.sealed { background: var(--sky); border-color: var(--navy); }
+.hintbtn { color: var(--amber-d); background: rgba(245, 158, 11, .1); }
+#drops i { background: var(--blue); }
+
+/* פתיחה */
+.hero .stamp { background: rgba(255, 255, 255, .8); }
+.caseline b { background: var(--navy); color: #fff; }
+.whois { color: var(--blue); }
+.review.reply { background: var(--sky); }
+.envelope { background: var(--paper-d); box-shadow: var(--lift); }
+.env-flap-open { background: #BCD2EA; }
+.envelope .paper { background: var(--surf); }
+.gate { color: var(--amber-d); }
+
+/* לוח הראיות */
+.env { background: var(--surf); color: var(--ink); box-shadow: var(--lift); border: 1px solid var(--hair); border-top: 4px solid var(--blue); }
+.env::before { background: linear-gradient(180deg, var(--sky), transparent); clip-path: none; height: 70px; opacity: 1; }
+.env.locked { background: #E6EDF5; border-top-color: var(--ink3); }
+.env.locked::before { background: none; }
+.env.locked .env-title { color: var(--ink3); }
+.env.open { outline-color: var(--blue); box-shadow: 0 22px 40px -18px rgba(30, 136, 229, .6); }
+.env-go { background: var(--navy); color: #fff; }
+.env.solved { background: var(--green-l); color: var(--ink); border-top-color: var(--green); box-shadow: inset 0 0 0 1.5px rgba(15, 169, 104, .45); }
+.env.solved::before { background: none; }
+.stamp.teal { color: var(--green); }
+
+/* עמדות */
+.steps li.done { color: var(--green); }
+.steps li.done::before { background: var(--green); }
+.steps li.cur { color: var(--ink); }
+.steps li.cur::before { background: var(--blue); }
+.info .art { background: var(--sky); }
+.rule { background: var(--sky); box-shadow: inset 0 0 0 1px rgba(30, 136, 229, .3); }
+.rule b { background: var(--navy); }
+.codebox { background: linear-gradient(160deg, #164C8C, #0B2545); border-color: rgba(30, 136, 229, .8); box-shadow: 0 24px 44px -24px rgba(19, 75, 138, .7); color: #fff; }
+.codebox .codehelp, .codebox .pair label { color: #B9D3EE; }
+.codebox h2 .ui { color: #7CC4FF; }
+.code { background: rgba(0, 0, 0, .25) !important; border-color: #4FA9F5 !important; }
+.howto h2 .ui, .checktitle { color: var(--blue); }
+.howto li b { color: var(--ink); }
+.howto li::before { background: var(--sky); color: var(--navy); box-shadow: inset 0 0 0 1px rgba(30, 136, 229, .4); }
+.codons-wrap { background: rgba(243, 247, 252, .96); box-shadow: 0 10px 14px -12px rgba(11, 37, 69, .35); }
+.tile { background: var(--surf); box-shadow: inset 0 -3px 0 rgba(11, 37, 69, .1), 0 8px 16px -10px rgba(11, 37, 69, .4); }
+.tile.sel { outline-color: var(--blue); }
+.aa { background: var(--surf) !important; color: var(--ink) !important; border-color: var(--blue) !important; }
+.eg .digit, .egcode .digit { background: var(--surf); color: var(--ink); }
+.letters span { border-color: rgba(30, 136, 229, .7); background: var(--sky); }
+.scard { box-shadow: var(--lift); border: 1px solid var(--hair); }
+.handle { background: var(--sky); }
+.dgroup { border-color: #D3E0EE; }
+.cust .check { background: var(--sky); color: var(--navy); }
+.cell.m1 { background: var(--green); border-color: #0A7A4B; color: #fff; }
+
+/* הצלחה, פסק דין, סיום */
+.biglock { background: radial-gradient(circle, rgba(30, 136, 229, .2), rgba(30, 136, 229, 0) 68%); box-shadow: inset 0 0 0 1px rgba(30, 136, 229, .3); }
+.biglock .shackle { stroke: var(--navy); }
+.success .stamp { color: var(--green); }
+.ev summary::after { border-color: var(--blue); }
+.signed { background: rgba(255, 255, 255, .6); }
+.closed { filter: drop-shadow(0 20px 20px rgba(11, 37, 69, .25)); }
+.closed .stamp { background: rgba(255, 255, 255, .8); }
+.left { background: var(--surf); }
+.left b { color: var(--blue); }
+
+/* עמדה 5 */
+.tubecard { background: var(--sky); }
+.labstep b { background: var(--navy); }
+.reveal5 summary { color: var(--blue); }
+
+/* מסך הסורק בפתיחה: מסך כהה בתוך הדף הבהיר */
+.heroscan { width: 232px; background: radial-gradient(circle at 50% 35%, #1D63AE, #0B2545 75%); border-radius: 24px; padding: 12px 14px 8px; box-shadow: 0 20px 40px -20px rgba(11, 37, 69, .6), inset 0 0 0 1px rgba(124, 196, 255, .35); }
+.hero .stamp { top: 22px; }
+
+/* ===== תנועה והסברים מונפשים ===== */
+/* כניסה מדורגת של כרטיסים (backwards: לא נוגע ב-transform אחרי הכניסה, כדי לא לשבור גרירה) */
+.labcards .card, .envs .env, .customers .cust, .evs .ev, .sort .scard, .tubes .tubecard { animation: enter .55s var(--ease) backwards; }
+.labcards .card:nth-child(2), .envs .env:nth-child(2), .customers .cust:nth-child(2), .evs .ev:nth-child(2), .sort .scard:nth-child(2), .tubes .tubecard:nth-child(2) { animation-delay: .08s; }
+.labcards .card:nth-child(3), .envs .env:nth-child(3), .customers .cust:nth-child(3), .evs .ev:nth-child(3), .sort .scard:nth-child(3), .tubes .tubecard:nth-child(3) { animation-delay: .16s; }
+.labcards .card:nth-child(4), .envs .env:nth-child(4), .evs .ev:nth-child(4), .sort .scard:nth-child(4), .tubes .tubecard:nth-child(4) { animation-delay: .24s; }
+.envs .env:nth-child(5), .evs .ev:nth-child(5), .sort .scard:nth-child(5), .tubes .tubecard:nth-child(5) { animation-delay: .32s; }
+.info .art, .labart { animation: zoom5 .6s var(--ease) .15s backwards; }
+@keyframes zoom5 { from { opacity: 0; transform: scale(.92); } }
+
+/* המעטפה הפתוחה נושמת, הנקודה הנוכחית במד ההתקדמות פועמת */
+.env.open { animation: enter .55s var(--ease) backwards, glow5 2.4s 1s ease-in-out infinite; }
+@keyframes glow5 { 50% { box-shadow: 0 0 0 7px rgba(30, 136, 229, .16), 0 22px 40px -18px rgba(30, 136, 229, .6); } }
+.pg.cur i { animation: ring5 1.8s ease-out infinite; }
+@keyframes ring5 { 0% { box-shadow: 0 0 0 0 rgba(30, 136, 229, .45); } 100% { box-shadow: 0 0 0 12px rgba(30, 136, 229, 0); } }
+
+/* קו סריקה במנעול הקוד */
+.codebox { position: relative; overflow: hidden; }
+.codebox::before { content: ''; position: absolute; top: 0; inset-inline-start: 0; height: 2px; width: 45%; background: linear-gradient(90deg, transparent, #7CC4FF, transparent); animation: sweep5 3.2s linear infinite; }
+@keyframes sweep5 { from { transform: translateX(120%); } to { transform: translateX(-240%); } }
+
+/* קונפטי בצבעי המגמה */
+#drops i:nth-child(3n) { background: var(--green); }
+#drops i:nth-child(3n+1) { background: #7CC4FF; border-radius: 3px; }
+
+/* --- עמדה 5: חרוזים מתחברים --- */
+.a-beads .bl { animation: inL .7s var(--ease) .2s backwards; }
+.a-beads .br { animation: inR .7s var(--ease) .2s backwards; }
+@keyframes inL { from { transform: translateX(-46px); opacity: 0; } }
+@keyframes inR { from { transform: translateX(46px); opacity: 0; } }
+.a-beads .bond { stroke-dasharray: 64; animation: draw5 .5s .8s backwards, bond5 2.2s 1.6s ease-in-out infinite; }
+@keyframes draw5 { from { stroke-dashoffset: 64; } to { stroke-dashoffset: 0; } }
+@keyframes bond5 { 50% { stroke: #1E88E5; stroke-width: 6; } }
+.a-beads .tag { animation: enter .5s var(--ease) 1.2s backwards; }
+
+/* --- עמדה 5: לקטאז חותך (לולאה של 4 שניות) --- */
+.a-cut { overflow: visible; }
+.a-cut .sc { animation: sc5 4s ease-in-out infinite; }
+@keyframes sc5 { 0% { transform: translateY(-20px); opacity: 0; } 20%, 45% { transform: none; opacity: 1; } 60%, 100% { transform: translateY(-20px); opacity: 0; } }
+.a-cut .blade1, .a-cut .blade2 { transform-box: view-box; transform-origin: 130px 31px; }
+.a-cut .blade1 { animation: bl5 4s ease-in-out infinite; }
+.a-cut .blade2 { animation: br5 4s ease-in-out infinite; }
+@keyframes bl5 { 0%, 25% { transform: rotate(-16deg); } 34%, 100% { transform: rotate(0); } }
+@keyframes br5 { 0%, 25% { transform: rotate(16deg); } 34%, 100% { transform: rotate(0); } }
+.a-cut .bond { animation: cutbond 4s infinite; }
+@keyframes cutbond { 0%, 34% { opacity: 1; } 38%, 92% { opacity: 0; } 100% { opacity: 1; } }
+.a-cut .bl { animation: apartL 4s var(--ease) infinite; }
+.a-cut .br { animation: apartR 4s var(--ease) infinite; }
+@keyframes apartL { 0%, 36% { transform: none; } 50%, 88% { transform: translateX(-20px); } 100% { transform: none; } }
+@keyframes apartR { 0%, 36% { transform: none; } 50%, 88% { transform: translateX(20px); } 100% { transform: none; } }
+
+/* --- עמדה 5: המקלון נטבל (לולאה של 4.5 שניות) --- */
+.a-strip .dip { animation: dip5loop 4.5s ease-in-out infinite; }
+@keyframes dip5loop { 0%, 8% { transform: translateY(-44px); } 28%, 76% { transform: none; } 92%, 100% { transform: translateY(-44px); } }
+.a-strip .pad.turn { animation: turn5 4.5s infinite; }
+@keyframes turn5 { 0%, 38% { fill: #DCEFFB; } 48%, 84% { fill: #0FA968; } 94%, 100% { fill: #DCEFFB; } }
+.a-strip .verdict { animation: verdict5 4.5s infinite; }
+@keyframes verdict5 { 0%, 46% { opacity: 0; } 54%, 84% { opacity: 1; } 94%, 100% { opacity: 0; } }
+
+/* --- עמדה 5: דני מקליד --- */
+.typing5 { display: flex; gap: 5px; padding: 12px 14px; background: #DCF8C6; border-radius: 14px; width: fit-content; overflow: hidden; animation: gone5 .2s 1.4s forwards; }
+.typing5 i { width: 7px; height: 7px; border-radius: 50%; background: #6B8E7A; animation: blink 1s infinite; }
+.typing5 i:nth-child(2) { animation-delay: .15s; } .typing5 i:nth-child(3) { animation-delay: .3s; }
+@keyframes gone5 { to { opacity: 0; height: 0; padding: 0; margin: 0; } }
+.card.dan .bubble { animation: pop .45s var(--ease) 1.5s backwards; }
+
+/* --- עמדה 5: תוצאות --- */
+.tubecard { transition: background .35s, box-shadow .35s; }
+.tubecard.pos { background: var(--green-l); box-shadow: inset 0 0 0 1.5px rgba(15, 169, 104, .4); }
+.tpad.on { animation: padfill .8s ease-out; }
+@keyframes padfill { from { fill: #DCEFFB; } }
+.tube .tstrip { animation: enter .4s var(--ease) backwards; }
+.tube.dipping .tstrip { animation: dip5 .6s var(--ease) calc(var(--i) * .25s + .3s) backwards; }
+.tube.dipping .tpad.on { animation: padfill .6s ease-out calc(var(--i) * .25s + .9s) backwards; }
+@keyframes dip5 { from { transform: translateY(-34px); opacity: 0; } }
+.labgate { transition: opacity .4s, filter .4s; }
+.labgate.scan .ingr { position: relative; overflow: hidden; }
+.labgate.scan .ingr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(30, 136, 229, .28), transparent); animation: scan5 1.3s .3s ease-out both; }
+@keyframes scan5 { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+.labgate.scan mark { animation: mark5 .9s 1.4s 2; }
+@keyframes mark5 { 50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, .35); } }
+.eq5 { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 6px; animation: enter .5s var(--ease) both; }
+.eq5 svg { width: 30px; height: 30px; }
+.eq5 b { font: 700 22px var(--head); color: var(--ink2); }
+.chip5 { background: #FFF3D6; color: var(--ink); font-weight: 700; padding: 4px 12px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--amber); }
+.chip5.blue { background: var(--sky); box-shadow: inset 0 0 0 1.5px var(--blue); }
+
+/* עמדה 2: הריבוזום משחרר חרוזים בזה אחר זה */
+.pbead { transform-box: fill-box; transform-origin: center; animation: pb5 3.2s ease-out infinite; animation-delay: calc(var(--i) * .3s); }
+@keyframes pb5 { 0% { transform: scale(0); opacity: 0; } 12%, 80% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+
+/* מונחי המילון לא יורשים את אנימציית המונח של מסך ההצלחה */
+button.term { animation: none; }
+
+/* עמדה 2: טבלת הקוד הגנטי המלאה בתוך הדף */
+.ctab { padding: 12px 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+.ctab-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
+.ctab-head h2 { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+.ctab-head .linkbtn { min-height: 38px; font-size: 14px; }
+.ctab-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--ink2); padding: 0 4px; }
+.ctab-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.lg { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lg.r, .lg.c { background: var(--amber); }
+.lg.k { box-shadow: inset 0 0 0 2.5px var(--blue); background: var(--sky); }
+.ctab .ctable-scroll { overflow-x: auto; }
+.ctab.zoom .ctable { width: 700px; font-size: 14.5px; grid-template-columns: 28px repeat(4, 1fr); }
+.cl.start { background: var(--sky); }
+.cc { border-color: #D3E0EE; }
+.cc.hl3 { background: var(--sky); outline-color: var(--blue); }
+.ch.hl, .cc.hl { transition: background .25s; }

@@ -8,7 +8,8 @@
   const root = $('#t'), over = $('#over');
   const TK = 'cowfree.teacher', IMG = 'cowfree.label', MK = 'cowfree.marks';
   const STUCK_MS = 7 * 60000;
-  const LEVELS = [['ms', 'חטיבת ביניים', 'כיתות ח׳–ט׳: טקסט קצר, מילון קוד, מילון מונחים'], ['hs', 'תיכון', 'כיתה י׳: הגרסה המלאה']];
+  const NST = (C.ORDER || [1, 2, 3, 4]).length; // מספר הראיות; station = NST + 1 פירושו פסק דין
+  const LEVELS = [['ms', 'חטיבת ביניים', 'כיתות ח׳–ט׳: טקסט קצר, טבלת קוד מלאה, מילון מונחים'], ['hs', 'תיכון', 'כיתה י׳: הגרסה המלאה']];
   const levelName = k => (LEVELS.find(l => l[0] === k) || LEVELS[1])[1];
 
   /* רשימת רכיבים לדוגמה לשקף 2. החליפו ברשימה מהתווית האמיתית שלכם. */
@@ -33,7 +34,7 @@
   /* ================= פתיחה ================= */
   function landing() {
     root.innerHTML = `<section class="landing"><div class="stamp red tilt">מסך מורה</div><p class="kicker">המעבדה לבטיחות מזון</p>
-      <h1>תיק חקירה מס׳ <bdi>0418</bdi></h1><p class="sub">הקפוצ'ינו שלא היה אמור להזיק · חדר בריחה של 30 דקות</p>
+      <h1>תיק חקירה מס׳ <bdi>0418</bdi></h1><p class="sub">הקפוצ'ינו שלא היה אמור להזיק · חדר בריחה של ${C.GAME_MIN} דקות</p>
       <fieldset class="lvlpick"><legend>רמת הקושי</legend>${LEVELS.map(([k, l, d], i) => `<label><input type="radio" name="lvl" value="${k}" ${i ? '' : 'checked'}><span><b>${l}</b><small>${d}</small></span></label>`).join('')}</fieldset>
       <button class="btn" id="new">שיעור חדש</button>
       <p class="fine">נוצר קוד כניסה בן 4 ספרות וקוד QR להקרנה. נשמרים רק שמות צוותים ותשובות.</p></section>`;
@@ -101,11 +102,11 @@
     if (t.exitSent) return 'כרטיס יציאה ✓';
     if (t.screen === 'exit') return 'כרטיס יציאה';
     if (t.verdict && t.verdict.sent) return 'סיים · ממתין';
-    if (t.station === 5) return 'פסק דין';
+    if (t.station > NST) return 'פסק דין';
     if (t.station >= 1) return 'עמדה ' + t.station;
     return { chat: 'שיחת הוואטסאפ', dispute: 'המחלוקת', letter: 'מכתב המשימה' }[t.screen] || 'פתיחה';
   }
-  const isStuck = t => st.started && !st.paused && t.running && t.station >= 1 && t.station <= 4 && st.now - t.stationSince > STUCK_MS;
+  const isStuck = t => st.started && !st.paused && t.running && t.station >= 1 && t.station <= NST && st.now - t.stationSince > STUCK_MS;
 
   function paint() {
     if (!st || !$('#tmain')) return;
@@ -167,9 +168,9 @@
         return `<tr class="${stuck ? 'stuck' : ''} ${gone ? 'gone' : ''}">
           <th scope="row"><span class="tname">${ART.icon(ART.hasIcon(t.icon) ? t.icon : 'tube')}${esc(t.name)}</span>${gone ? '<small class="badge">מנותק</small>' : ''}</th>
           <td>${teamStatus(t)}${stuck ? ` <small class="badge amber">⚠ תקוע ${Math.floor((st.now - t.stationSince) / 60000)} דק׳</small>` : ''}</td>
-          <td><span class="pips">${[0, 1, 2, 3].map(i => `<i class="${t.solved[i] ? 'done' : ''}">${t.solved[i] ? '✓' : i + 1}</i>`).join('')}</span></td>
+          <td><span class="pips">${Array.from({ length: NST }, (_, i) => i).map(i => `<i class="${t.solved[i] ? 'done' : ''}">${t.solved[i] ? '✓' : i + 1}</i>`).join('')}</span></td>
           <td class="mono" dir="ltr">${t.station ? mmss(t.elapsed) : '–'}</td><td class="num">${t.hints}</td><td class="num">${t.wrong}</td>
-          <td>${t.running && t.station >= 1 && t.station <= 4 ? `<button class="tb small" data-skip="${esc(t.id)}" data-name="${esc(t.name)}" data-st="${t.station}">דלגו על עמדה ${t.station}</button>` : ''}</td></tr>`;
+          <td>${t.running && t.station >= 1 && t.station <= NST ? `<button class="tb small" data-skip="${esc(t.id)}" data-name="${esc(t.name)}" data-st="${t.station}">דלגו על עמדה ${t.station}</button>` : ''}</td></tr>`;
       }).join('')}</tbody></table>
       <p class="fine">הזמן כולל דקות קנס על רמזים. צוות שנמצא יותר מ-7 דקות באותה עמדה מסומן בענבר.</p>`;
   }

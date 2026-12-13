@@ -1,7 +1,7 @@
 /* איורי וקטור שטוחים, בפלטת הצבעים של האפיון בלבד. לכל איור יש aria-label כטקסט חלופי. */
 (function () {
   'use strict';
-  const N = '#0F1B2D', T = '#14B8A6', M = '#FAFAF7', P = '#E8D9B5', A = '#F59E0B', R = '#E5484D';
+  const N = '#0B2545', T = '#1E88E5', M = '#FAFAF7', P = '#D6E6F7', A = '#F59E0B', R = '#E5484D', G = '#0FA968';
   const O = `stroke="${N}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"`;
   const o = w => `stroke="${N}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
   const svg = (label, vb, inner, cls = '') =>
@@ -41,6 +41,9 @@
     </g>`;
   const bottle = (x, y, s = 1, inner = '') =>
     `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5-22h10v8l7 9v24a3 3 0 0 1-3 3H-9a3 3 0 0 1-3-3V-5l7-9z" fill="${M}" ${O}/>${inner}<rect x="-6" y="-26" width="12" height="5" rx="2" fill="${T}" ${o(2)}/></g>`;
+  // חץ שמאלה (מימין לשמאל, בכיוון הקריאה)
+  const arrowL = (x1, y, x2, cls = '') =>
+    `<path class="${cls}" d="M${x1} ${y}H${x2}" ${o(2.5)} fill="none"/><path d="M${x2 + 5} ${y - 5}l-6 5 6 5" ${o(2.5)} fill="none"/>`;
   const arrow = (x1, y, x2, cls = '') =>
     `<path class="${cls}" d="M${x1} ${y}H${x2}" ${o(2.5)} fill="none"/><path d="M${x2 - 5} ${y - 5}l6 5-6 5" ${o(2.5)} fill="none"/>`;
 
@@ -124,12 +127,13 @@
 
   /* ---------- עמדה 2 ---------- */
   const beadCols = [T, A, R, N];
-  const pipeline = svg('פס ייצור תאי: סליל DNA, ממנו עותק mRNA בצורת סרט, ריבוזום שקורא את הסרט, ושרשרת חרוזים של חומצות אמינו שיוצאת ממנו', '0 0 340 120',
-    helix(8, 46, 6) + arrow(76, 46, 96) +
-    `<path d="M106 46q6 -10 12 0t12 0t12 0t12 0t12 0" fill="none" stroke="${A}" stroke-width="5" stroke-linecap="round"/>` + arrow(176, 46, 196) +
-    `<ellipse cx="232" cy="54" rx="26" ry="18" fill="${P}" ${O}/><ellipse cx="232" cy="32" rx="18" ry="12" fill="${P}" ${O}/><path d="M204 46h56" stroke="${A}" stroke-width="5" stroke-linecap="round"/>` +
-    `<path d="M258 30c10-14 22-8 30 0s16 12 30 4" fill="none" ${o(2)}/>` + [[262, 26], [276, 21], [290, 31], [304, 38], [318, 34]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="7" fill="${beadCols[i % 4]}" ${o(1.8)}/>`).join('') +
-    txt(38, 96, 'DNA', 13, N, 'direction="ltr"') + txt(136, 96, 'mRNA', 13, N, 'direction="ltr"') + txt(232, 96, 'ריבוזום', 13) + txt(296, 96, 'חלבון', 13), 'wide');
+  // מימין לשמאל: DNA ← mRNA ← ריבוזום ← חלבון
+  const pipeline = svg('פס ייצור תאי, מימין לשמאל: סליל DNA, ממנו עותק mRNA בצורת סרט, ריבוזום שקורא את הסרט, ושרשרת חרוזים של חומצות אמינו שיוצאת ממנו', '0 0 340 120',
+    helix(272, 46, 6) + arrowL(264, 46, 244, 'flow') +
+    `<path d="M174 46q6 -10 12 0t12 0t12 0t12 0t12 0" fill="none" stroke="${A}" stroke-width="5" stroke-linecap="round"/>` + arrowL(164, 46, 144, 'flow') +
+    `<ellipse cx="108" cy="54" rx="26" ry="18" fill="${P}" ${O}/><ellipse cx="108" cy="32" rx="18" ry="12" fill="${P}" ${O}/><path d="M80 46h56" stroke="${A}" stroke-width="5" stroke-linecap="round"/>` +
+    `<path d="M82 30c-10-14-22-8-30 0s-16 12-30 4" fill="none" ${o(2)}/>` + [[78, 26], [64, 21], [50, 31], [36, 38], [22, 34]].map(([x, y], i) => `<circle class="pbead" style="--i:${i}" cx="${x}" cy="${y}" r="7" fill="${beadCols[i % 4]}" ${o(1.8)}/>`).join('') +
+    txt(302, 96, 'DNA', 13, N, 'direction="ltr"') + txt(204, 96, 'mRNA', 13, N, 'direction="ltr"') + txt(108, 96, 'ריבוזום', 13) + txt(44, 96, 'חלבון', 13), 'wide');
 
   /* ---------- עמדה 3: איורי הכרטיסים (מפתח = מזהה כרטיס, לא הסדר הנכון) ---------- */
   const stepInner = {

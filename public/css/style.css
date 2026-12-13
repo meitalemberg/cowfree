@@ -573,3 +573,29 @@ svg .bub.b2 { animation-delay: .4s; } svg .bub.b3 { animation-delay: .8s; }
 .starter { font: 500 15px var(--body); color: var(--teal-d); background: #E3F6F3; border: 1.5px solid rgba(11, 110, 99, .35); border-radius: 99px; padding: 8px 14px; min-height: 44px; text-align: start; }
 .starter:hover { background: #D0F0EB; }
 .exit .tagnum { align-self: flex-start; }
+
+/* ===== עמדה 5: מעבדת הסוכר ===== */
+.labcards { display: grid; gap: 12px; }
+.labart { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto 8px; }
+.card.dan { display: flex; gap: 12px; align-items: flex-start; }
+.card.dan .ava { width: 52px; flex: none; }
+.card.dan .bubble { background: #DCF8C6; border-radius: 14px 14px 14px 4px; padding: 10px 12px; margin: 0; }
+.labsheet { display: grid; gap: 12px; }
+.labstep { display: flex; align-items: center; gap: 8px; font: 700 17px var(--head); margin: 4px 0 0; }
+.labstep b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--night); color: var(--milk); font-size: 15px; flex: none; }
+.tubes { display: grid; gap: 8px; }
+.tubecard { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(15, 27, 45, .05); }
+.tube { width: 30px; height: 82px; flex: none; }
+.tmeta { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.tmeta small { color: var(--sub); font-size: 13px; }
+.seg.mini span { min-height: 40px; font-size: 15px; }
+.labgate.off { opacity: .35; pointer-events: none; filter: grayscale(1); }
+.labol { margin: 0; padding-inline-start: 22px; display: grid; gap: 2px; }
+.ingr { background: #fff; border: 1.5px dashed var(--sub); border-radius: 12px; padding: 10px 12px; }
+.ingr small { color: var(--sub); font-weight: 700; }
+.ingr p { margin: 4px 0 0; font-size: 15px; }
+.ingr mark { background: var(--amber); color: var(--night); padding: 0 4px; border-radius: 4px; font-weight: 700; }
+.reveal5 summary { cursor: pointer; font-weight: 700; color: var(--teal-d); }
+.reveal5 p { margin: 6px 0 0; }
+.rack { display: flex; justify-content: center; gap: 10px; }
+.rack .tube { width: 38px; height: 104px; }

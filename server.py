@@ -123,14 +123,14 @@ def clean_team(t, prev, now):
     solved = t.get("solved") if isinstance(t.get("solved"), list) else []
     bridges = t.get("bridges") if isinstance(t.get("bridges"), list) else []
     v = t.get("verdict") if isinstance(t.get("verdict"), dict) else {}
-    station = _n(t.get("station"), 0, 5)
+    station = _n(t.get("station"), 0, 9)
     out = {
         "id": _s(t.get("id"), 40),
         "name": _s(t.get("name"), 30),
         "icon": _s(t.get("icon"), 12),
         "screen": _s(t.get("screen"), 12),
         "station": station,
-        "solved": [bool(x) for x in solved[:4]],
+        "solved": [bool(x) for x in solved[:8]],
         "hints": _n(t.get("hints"), 0, 99),
         "wrong": _n(t.get("wrong"), 0, 999),
         "elapsed": _n(t.get("elapsed")),

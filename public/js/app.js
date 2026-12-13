@@ -15,11 +15,16 @@
 
   /* ================= מצב ================= */
   const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36).padStart(2, '0')).join('');
+  /* סדר הראיות: מזהה העמדה (מפתח התוכן והגיבוב) שונה מהמספר שמוצג לתלמידים */
+  const ORD = C.ORDER || [1, 2, 3, 4];
+  const pos = n => ORD.indexOf(n) + 1;
+  const nextOf = n => ORD[ORD.indexOf(n) + 1] || 0;
+  const LAST = ORD[ORD.length - 1];
   const newStation = () => ({ solved: false, skipped: false, hints: [false, false], freeHint: false, wrong: 0, codeText: '', briefSeen: false, data: {} });
   const fresh = () => ({
     v: 1, teamId: rid(), code: '', prefill: '', epoch: 0, level: 'ms', name: '', icon: '', screen: 'join', st: 1, phase: 'brief',
     timer: { startedAt: 0, pausedMs: 0, pauseStart: 0, finishedAt: 0 }, penalties: 0,
-    stations: { 1: newStation(), 2: newStation(), 3: newStation(), 4: newStation() },
+    stations: Object.fromEntries(ORD.map(n => [n, newStation()])),
     verdict: { cafe: '', cafeWhy: '', cafeR: [], mom: '', momWhy: '', momR: [], menu: '', sent: false },
     vote: '', exitAnswer: '', exitSent: false, skipsApplied: 0, sound: false, chatDone: false, justUnlocked: 0,
     net: { started: false, paused: false, extraMin: 0, voteOpen: false, reveal: false, exitReleased: false },
@@ -64,6 +69,7 @@
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (saved && saved.v === 1 && !q.has('reset')) S = saved;
     } catch (e) { /* מצב שמור פגום: מתחילים מחדש */ }
+    ORD.forEach(n => { if (!S.stations[n]) S.stations[n] = newStation(); }); // מצב שמור מלפני שנוספה עמדה
     if (SOLO) { S.code = ''; S.prefill = ''; }
     else if (urlCode && urlCode !== S.code) { S = fresh(); S.prefill = urlCode; }
     if (q.has('reset')) history.replaceState(null, '', location.pathname);
@@ -149,14 +155,14 @@
   const stamp = (text, cls = '') => `<div class="stamp ${cls}"><span>${esc(text)}</span></div>`;
   const chalk = inner => `<div class="chalk">${inner}</div>`;
   const menuSign = () => chalk(`<span class="chalk-new">${esc(C.menuSign[0])}</span><span class="chalk-line">${esc(C.menuSign[1])}</span>${ART.cup}`);
-  const curStation = () => { for (let n = 1; n <= 4; n++) if (!S.stations[n].solved) return n; return 5; };
+  const curStation = () => { for (const n of ORD) if (!S.stations[n].solved) return n; return 0; };
 
   /* ================= כותרת ומד התקדמות ================= */
   function renderChrome() {
     const withTop = !['join', 'chat'].includes(S.screen);
     top.hidden = !withTop;
     if (withTop) {
-      top.innerHTML = `<div class="team">${S.icon ? ART.icon(S.icon) : ''}<b>${esc(S.name)}</b><span class="net" id="net" title="אין חיבור לשרת. ההתקדמות נשמרת במכשיר." ${online || !S.code ? 'hidden' : ''}>לא מקוון</span></div>
+      top.innerHTML = `${window.BRAND ? `<img class="toplogo" src="${BRAND.icon}" alt="${esc(BRAND.alt)}">` : ''}<div class="team">${S.icon ? ART.icon(S.icon) : ''}<b>${esc(S.name)}</b><span class="net" id="net" title="אין חיבור לשרת. ההתקדמות נשמרת במכשיר." ${online || !S.code ? 'hidden' : ''}>לא מקוון</span></div>
         <div class="timer" id="timer" role="timer" aria-live="off"></div>
         <button class="iconbtn" id="snd" aria-pressed="${S.sound}" aria-label="${S.sound ? 'השתקת צלילים' : 'הפעלת צלילים'}">${S.sound ? ART.ui.soundOn : ART.ui.soundOff}</button>
         <button class="iconbtn" id="rst" aria-label="איפוס המשחק">${ART.ui.reset}</button>`;
@@ -166,9 +172,9 @@
     const withProg = ['board', 'station', 'verdict', 'waiting'].includes(S.screen);
     prog.hidden = !withProg;
     if (withProg) {
-      prog.innerHTML = '<ol class="track">' + [1, 2, 3, 4].map(n => {
+      prog.innerHTML = '<ol class="track">' + ORD.map(n => {
         const d = S.stations[n].solved;
-        return `<li class="pg ${d ? 'done' : ''} ${!d && n === curStation() ? 'cur' : ''}" aria-label="ראיה ${n}: ${d ? 'פוענחה' : 'עוד לא פוענחה'}"><i>${d ? ART.ui.check : n}</i><small>ראיה ${n}</small></li>`;
+        return `<li class="pg ${d ? 'done' : ''} ${!d && n === curStation() ? 'cur' : ''}" aria-label="ראיה ${pos(n)}: ${d ? 'פוענחה' : 'עוד לא פוענחה'}"><i>${d ? ART.ui.check : pos(n)}</i><small>ראיה ${pos(n)}</small></li>`;
       }).join('') + '</ol>';
     }
     document.body.dataset.screen = S.screen;
@@ -201,12 +207,12 @@
 
   /* ================= סנכרון ================= */
   function snapshot() {
-    const solved = [1, 2, 3, 4].map(n => S.stations[n].solved);
+    const solved = ORD.map(n => S.stations[n].solved);
     return {
       id: S.teamId, name: S.name, icon: S.icon, screen: S.screen,
-      station: started() ? curStation() : 0, solved,
-      hints: [1, 2, 3, 4].reduce((a, n) => a + S.stations[n].hints.filter(Boolean).length, 0),
-      wrong: [1, 2, 3, 4].reduce((a, n) => a + S.stations[n].wrong, 0),
+      station: started() ? pos(curStation()) || ORD.length + 1 : 0, solved,
+      hints: ORD.reduce((a, n) => a + S.stations[n].hints.filter(Boolean).length, 0),
+      wrong: ORD.reduce((a, n) => a + S.stations[n].wrong, 0),
       elapsed: Math.round((elapsedMs() + S.penalties * 60000) / 1000),
       running: started() && !S.timer.finishedAt,
       verdict: S.verdict.sent ? verdictOut() : { sent: false },
@@ -248,9 +254,9 @@
     if (d.skip > S.skipsApplied) {
       S.skipsApplied = d.skip;
       const n = curStation();
-      if (started() && n <= 4) {
-        S.stations[n].solved = true; S.stations[n].skipped = true; S.justUnlocked = n < 4 ? n + 1 : 0;
-        toast(`המורה פתחה לכם את ראיה ${n}.`);
+      if (started() && n) {
+        S.stations[n].solved = true; S.stations[n].skipped = true; S.justUnlocked = nextOf(n);
+        toast(`המורה פתחה לכם את ראיה ${pos(n)}.`);
         if (S.screen === 'station' || S.screen === 'board') { S.screen = 'board'; saveLocal(); render(); }
       }
     }
@@ -292,6 +298,7 @@
   /* ================= 1. פתיחה ================= */
   function joinScreen() {
     app.innerHTML = `<section class="screen join">
+      ${window.BRAND ? `<img class="brandlogo" src="${BRAND.full}" alt="${esc(BRAND.alt)}">` : ''}
       <div class="hero">${stamp('סודי', 'red tilt')}${ART.heroScan}<h1>הקפוצ'ינו שלא היה אמור להזיק</h1><p class="caseline"><b>תיק <bdi>0418</bdi></b>המעבדה לבטיחות מזון</p></div>
       <form class="card" id="jf" novalidate>
         <label class="field"><span>שם הצוות</span><input id="tname" maxlength="20" autocomplete="off" enterkeyhint="next" value="${esc(S.name)}" placeholder="למשל: בלשי החלבון"></label>
@@ -402,7 +409,7 @@
         </article></div>
       <p class="gate" id="gate" hidden><span class="spin" aria-hidden="true"></span> מחכים לאות מהמורה…</p>
       <button class="btn" id="open-case">פתחו את התיק</button>
-      <p class="fine center">הלחיצה מפעילה את הטיימר: 30 דקות.</p></section>`;
+      <p class="fine center">הלחיצה מפעילה את הטיימר: ${C.GAME_MIN} דקות.</p></section>`;
     letterGate();
     $('#open-case').onclick = () => {
       if (!started()) { S.timer.startedAt = Date.now(); if (S.net.paused) S.timer.pauseStart = Date.now(); }
@@ -415,17 +422,17 @@
   function boardScreen() {
     const cur = curStation(), just = S.justUnlocked;
     app.innerHTML = `<section class="screen board">
-      <h1>לוח הראיות</h1><p class="lead">${cur <= 4 ? 'כל ראיה נותנת קוד שפותח את הבאה.' : 'כל הראיות פוענחו. הגיע הזמן להכריע.'}</p>
-      <div class="envs">${[1, 2, 3, 4].map(n => {
+      <h1>לוח הראיות</h1><p class="lead">${cur ? 'כל ראיה נותנת קוד שפותח את הבאה.' : 'כל הראיות פוענחו. הגיע הזמן להכריע.'}</p>
+      <div class="envs">${ORD.map(n => {
         const st = S.stations[n], state = st.solved ? 'solved' : n === cur ? 'open' : 'locked';
         return `<button class="env ${state} ${just === n ? 'just' : ''}" data-n="${n}" ${state === 'open' ? '' : 'aria-disabled="true"'}>
-          <span class="tagnum">ראיה ${n}</span>
+          <span class="tagnum">ראיה ${pos(n)}${n === 5 ? ' · מעבדה' : ''}</span>
           <span class="env-title">${state === 'locked' ? 'נעולה' : esc(SD(n).title)}</span>
           ${state === 'locked' ? ART.lock(false) : ''}${just === n ? ART.lock(true) : ''}
           ${state === 'solved' ? stamp(st.skipped ? 'נפתחה' : 'פוענחה', 'teal tilt small') : ''}
           ${state === 'open' ? `<span class="env-go">פתחו את המעטפה${ART.ui.next}</span>` : ''}</button>`;
       }).join('')}</div>
-      ${cur > 4 ? '<button class="btn" id="to-verdict">כתבו את פסק הדין</button>' : ''}</section>`;
+      ${!cur ? '<button class="btn" id="to-verdict">כתבו את פסק הדין</button>' : ''}</section>`;
     if (just) { S.justUnlocked = 0; saveLocal(); }
     $$('.env.open').forEach(b => b.onclick = () => {
       const n = +b.dataset.n, st = S.stations[n];
@@ -443,7 +450,7 @@
     return `<ol class="steps" id="steps" aria-label="שלבי העמדה">${list.map(([k, l], i) => `<li data-k="${k}" class="${i < at ? 'done' : i === at ? 'cur' : ''}" ${i === at ? 'aria-current="step"' : ''}>${l}</li>`).join('')}</ol>`;
   };
   const setStep = (n, cur) => { const el = $('#steps'); if (el) el.outerHTML = stepsHtml(n, cur); };
-  const stHead = (n, cur) => `<div class="st-head">${backBtn(cur !== 'brief' && hasBrief(n) ? 'חזרה לתדריך' : 'חזרה ללוח הראיות')}<div><span class="tagnum">ראיה ${n}</span><h1>${esc(SD(n).title)}</h1></div></div>${cur ? stepsHtml(n, cur) : ''}`;
+  const stHead = (n, cur) => `<div class="st-head">${backBtn(cur !== 'brief' && hasBrief(n) ? 'חזרה לתדריך' : 'חזרה ללוח הראיות')}<div><span class="tagnum">ראיה ${pos(n)}</span><h1>${esc(SD(n).title)}</h1></div></div>${cur ? stepsHtml(n, cur) : ''}`;
   function stationScreen() {
     const n = S.st, st = S.stations[n];
     if (st.solved && S.phase !== 'success') return go('board');
@@ -479,6 +486,7 @@
     let body = '';
     if (n === 1) body = carousel();
     if (n === 2) body = `<article class="card info">${ART.pipeline}${D.brief.map(p => `<p>${gloss(p)}</p>`).join('')}</article>`;
+    if (n === 5) body = labBrief(D);
     if (n === 4) body = `<article class="card info"><div class="gelanim-wrap">${ART.gelAnim}</div>${D.brief.map(p => `<p>${gloss(p)}</p>`).join('')}<p class="rule"><b>הכלל:</b> ${esc(D.rule)}</p></article>`;
     app.innerHTML = `<section class="screen station brief">${stHead(n, 'brief')}${body}<button class="btn" id="to-task">למשימה${ART.ui.next}</button></section>`;
     if (n === 1) bindCarousel(app);
@@ -492,10 +500,11 @@
     if (n === 1) field = `<p class="codehelp">${esc(D.codeHelp)}</p><div class="pair" dir="ltr">${D.customers.map(([k, name], i) =>
       `${i ? '<b class="dash">–</b>' : ''}<label><input id="d${i}" class="code mono digit1" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="מספר סימני ה-✓ בשורה של ${name}"><span dir="rtl">${ART.avatar(k)}✓ של ${name}</span></label>`).join('')}</div>`;
     if (n === 3) field = `<input id="code" class="code" maxlength="12" autocomplete="off" autocapitalize="off" placeholder="${D.codeHint}" aria-label="קוד: ${D.codeHint}">`;
+    if (n === 5) field = `<p class="codehelp">${esc(D.codeQ)}</p><div class="pair" dir="ltr"><label><input id="code" class="code mono digit1" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="${esc(D.codeQ)}"><span dir="rtl">מבחנות שהמקלון שינה בהן צבע</span></label></div>`;
     if (n === 4) field = `<div class="pair" dir="ltr"><label><input id="c1" class="code mono" inputmode="numeric" maxlength="2" autocomplete="off"><span dir="rtl">פסים בחלב פרה</span></label><b class="dash">–</b><label><input id="c2" class="code mono" inputmode="numeric" maxlength="2" autocomplete="off"><span dir="rtl">פסים בחלב ללא פרה</span></label></div>`;
     return `<div class="card codebox" id="codebox"><h2><span id="lock-ico">${ART.ui.lock}</span>מנעול הקוד</h2>${field}
       <p class="err" id="err" role="alert"></p>
-      <button class="btn" id="open">${n < 4 ? 'פתחו את הראיה הבאה' : 'פענחו את הראיה האחרונה'}</button></div>
+      <button class="btn" id="open">${n !== LAST ? 'פתחו את הראיה הבאה' : 'פענחו את הראיה האחרונה'}</button></div>
       <button class="hintbtn" id="hint">${ART.ui.hint}מעטפת רמז</button>`;
   }
   function readCode(n) {
@@ -510,7 +519,7 @@
       const raw = readCode(n), norm = raw.replace(/[\s\-–—־_.,]/g, '').toLowerCase();
       if (!norm || open.disabled) return;
       if (window.sha256(`${C.SALT}:${n}:${norm}`) === C.HASHES[n]) {
-        st.solved = true; st.codeText = norm; S.justUnlocked = n < 4 ? n + 1 : 0;
+        st.solved = true; st.codeText = norm; S.justUnlocked = nextOf(n);
         sfx('lock'); go('station', { phase: 'success' }); drops();
         return;
       }
@@ -611,7 +620,10 @@
         ${i < 4 ? `<input class="aa mono" data-i="${i}" maxlength="1" autocomplete="off" autocapitalize="characters" value="${esc(L[i])}" aria-label="האות של קודון ${i + 1}">`
           : `<button class="aa stopbox ${st.data.stop ? 'on' : ''}" id="stopbox" aria-pressed="${!!st.data.stop}" aria-label="סמנו כאן סמל עצור">${st.data.stop ? ART.stop : ''}</button>`}
       </div>`).join('')}</div><p class="note">${esc(D.note)}</p></div>
-      <p class="where" id="where" aria-live="polite"></p>${MS() ? dictHtml() : ''}`;
+      <p class="where" id="where" aria-live="polite"></p>
+      <section class="card ctab" id="ctab" aria-label="טבלת הקוד הגנטי"><div class="ctab-head"><h2>${ART.ui.doc}טבלת הקוד הגנטי</h2><button class="linkbtn" id="zoom" aria-pressed="false">${ART.ui.zoom}הגדלה</button></div>
+        <div class="ctab-legend"><span><i class="lg r"></i>שורה: אות ראשונה</span><span><i class="lg c"></i>עמודה: אות שנייה</span><span><i class="lg k"></i>במשבצת: אות שלישית</span></div>
+        <div class="ctable-scroll">${codonTable()}</div></section>`;
   }
   // מילון הקוד (חטיבה): רשימה קצרה מקובצת לפי האות הראשונה, במקום טבלת הקוד הגנטי המלאה
   const aminoOf = cod => C.AMINO[C.BASES.indexOf(cod[0]) * 16 + C.BASES.indexOf(cod[1]) * 4 + C.BASES.indexOf(cod[2])];
@@ -639,36 +651,9 @@
     const sb = $('#stopbox');
     sb.onclick = () => { st.data.stop = !st.data.stop; sb.classList.toggle('on', st.data.stop); sb.innerHTML = st.data.stop ? ART.stop : ''; sb.setAttribute('aria-pressed', st.data.stop); saveLocal(); };
 
-    if (MS()) return bindDict();
-    /* חלונית תחתונה עם טבלת הקוד הגנטי */
-    const sheet = document.createElement('div');
-    sheet.className = 'sheet'; sheet.id = 'sheet';
-    sheet.innerHTML = `<div class="grab" id="grab" role="button" tabindex="0" aria-expanded="false" aria-controls="sheet-body"><i></i><b>טבלת הקוד הגנטי</b><span id="grab-tip">משכו למעלה</span></div>
-      <div class="sheet-body" id="sheet-body"><div class="sheet-bar"><span class="legend">שורה: אות ראשונה · עמודה: אות שנייה · בתוך המשבצת: אות שלישית</span><button class="linkbtn" id="zoom" aria-pressed="false">${ART.ui.zoom}הגדלה</button></div>
-      <div class="ctable-scroll">${codonTable()}</div></div>`;
-    layer.appendChild(sheet);
-    const grab = $('#grab', sheet);
-    let isOpen = false;
-    const setOpen = v => {
-      // מגלגלים כך שהקודונים ומשבצות האותיות נשארים גלויים מעל החלונית
-      if (v && !isOpen) $('.codons-wrap').scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
-      isOpen = v; sheet.classList.toggle('open', v); sheet.style.transform = ''; grab.setAttribute('aria-expanded', v); $('#grab-tip').textContent = v ? 'משכו למטה לסגירה' : 'משכו למעלה';
-    };
-    let drag = null;
-    grab.addEventListener('pointerdown', e => { drag = { y: e.clientY, moved: false, base: isOpen ? 0 : sheet.offsetHeight - grab.offsetHeight }; grab.setPointerCapture(e.pointerId); sheet.classList.add('dragging'); });
-    grab.addEventListener('pointermove', e => {
-      if (!drag) return;
-      const dy = e.clientY - drag.y;
-      if (Math.abs(dy) > 6) drag.moved = true;
-      sheet.style.transform = `translateY(${Math.max(0, Math.min(sheet.offsetHeight - grab.offsetHeight, drag.base + dy))}px)`;
-    });
-    const end = e => {
-      if (!drag) return;
-      const dy = e.clientY - drag.y, moved = drag.moved; drag = null; sheet.classList.remove('dragging');
-      setOpen(moved ? (isOpen ? dy < 60 : dy < -60) : !isOpen);
-    };
-    grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
-    grab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!isOpen); } });
+    /* הטבלה המלאה מוצגת בדף. נגיעה בקודון מדגישה בה שורה, עמודה ואז משבצת */
+    const sheet = $('#ctab');
+    const setOpen = () => {};
     $('#zoom', sheet).onclick = e => { const z = sheet.classList.toggle('zoom'); e.currentTarget.setAttribute('aria-pressed', z); };
 
     /* נגיעה בקודון: שורה, עמודה, ואז המשבצת. עוצרים לפני התשובה. */
@@ -687,7 +672,7 @@
         clear();
         const cell = $(`.cc[data-r="${r}"][data-c="${c}"]`, sheet);
         cell.classList.add('hl3');
-        cell.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+        cell.scrollIntoView({ block: 'center', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
       }, step * 2));
       $('#where').innerHTML = `${ART.ui.zoom}<span>הקודון ${ltr(cod)}: שורה ${ltr(cod[0])}, עמודה ${ltr(cod[1])}. עכשיו מצאו במשבצת את השורה שמסתיימת ב-${ltr(cod[2])}.</span>`;
     });
@@ -831,10 +816,89 @@
   }
 
   function taskScreen(n) {
-    const inner = [null, task1, task2, task3, task4][n]();
+    const inner = [null, task1, task2, task3, task4, task5][n]();
     app.innerHTML = `<section class="screen station task s${n}">${stHead(n, 'task')}${inner}${lockBlock(n)}</section>`;
-    [null, bind1, bind2, bind3, bind4][n]();
+    [null, bind1, bind2, bind3, bind4, bind5][n]();
     bindTask(n);
+  }
+
+
+  /* ----- עמדה 5: מעבדת הסוכר (מעבדה רטובה) ----- */
+  /* איורים מונפשים להסבר: לקטוז, לקטאז ומקלון. הצבעים: גלוקוז כחול, גלקטוז ירוק */
+  const NV = '#0B2545', BL = '#1E88E5', GR = '#0FA968', RD = '#E5484D';
+  const bead = (cx, cy, r, fill, label, size) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${NV}" stroke-width="2.5"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="${size}" font-weight="700" fill="#fff">${label}</text>`;
+  const LAB_ART = {
+    // שני חרוזים מתחברים לדו-סוכר
+    beads: `<svg class="labart a-beads" viewBox="0 0 260 104" aria-hidden="true">
+      <path class="bond" d="M98 44H162" stroke="${NV}" stroke-width="4" stroke-linecap="round"/>
+      <g class="bl">${bead(72, 44, 28, BL, 'גלוקוז', 13)}</g><g class="br">${bead(188, 44, 28, GR, 'גלקטוז', 12)}</g>
+      <g class="tag"><rect x="80" y="82" width="100" height="22" rx="11" fill="#E3F0FD"/><text x="130" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="${NV}">לקטוז = דו-סוכר</text></g></svg>`,
+    // המספריים חותכים את הקשר והחרוזים מתרחקים
+    scissors: `<svg class="labart a-cut" viewBox="0 -22 260 126" aria-hidden="true">
+      <path class="bond" d="M98 60H162" stroke="${NV}" stroke-width="4" stroke-linecap="round"/>
+      <g class="bl">${bead(72, 60, 26, BL, 'גלוקוז', 12)}</g><g class="br">${bead(188, 60, 26, GR, 'גלקטוז', 11)}</g>
+      <g class="sc"><text x="168" y="-6" text-anchor="middle" font-size="12" font-weight="700" fill="${RD}">לקטאז</text>
+        <g class="blade1"><path d="M141 4L124 58" stroke="${RD}" stroke-width="4" stroke-linecap="round"/><circle cx="144" cy="-6" r="7" fill="#fff" stroke="${RD}" stroke-width="3"/></g>
+        <g class="blade2"><path d="M119 4L136 58" stroke="${RD}" stroke-width="4" stroke-linecap="round"/><circle cx="116" cy="-6" r="7" fill="#fff" stroke="${RD}" stroke-width="3"/></g>
+        <circle cx="130" cy="31" r="3" fill="${NV}"/></g></svg>`,
+    // מקלון בגלוקוז חופשי מול מקלון בלקטוז שלם
+    strip: `<svg class="labart a-strip" viewBox="0 0 280 150" aria-hidden="true">
+      ${[[70, true], [210, false]].map(([x, free]) => `<g>
+        <path d="M${x - 30} 58H${x + 30}V118a12 12 0 0 1-12 12H${x - 18}a12 12 0 0 1-12-12z" fill="#F4F9FF" stroke="${NV}" stroke-width="2.5"/>
+        ${free ? `<circle cx="${x - 12}" cy="108" r="8" fill="${BL}" stroke="${NV}" stroke-width="1.5"/><circle cx="${x + 12}" cy="98" r="8" fill="${GR}" stroke="${NV}" stroke-width="1.5"/><circle cx="${x + 6}" cy="118" r="8" fill="${BL}" stroke="${NV}" stroke-width="1.5"/>`
+                : `<path d="M${x - 10} 106H${x + 10}" stroke="${NV}" stroke-width="2.5"/><circle cx="${x - 12}" cy="106" r="8" fill="${BL}" stroke="${NV}" stroke-width="1.5"/><circle cx="${x + 12}" cy="106" r="8" fill="${GR}" stroke="${NV}" stroke-width="1.5"/>`}
+        <g class="dip"><rect x="${x - 6}" y="4" width="12" height="96" rx="2" fill="#fff" stroke="${NV}" stroke-width="2"/><rect class="pad ${free ? 'turn' : ''}" x="${x - 4}" y="82" width="8" height="14" fill="#DCEFFB"/></g>
+        <text x="${x}" y="147" text-anchor="middle" font-size="12" font-weight="700" fill="${NV}">${free ? 'גלוקוז חופשי' : 'לקטוז שלם'}</text>
+        <g class="verdict ${free ? 'yes' : 'no'}"><circle cx="${x + 30}" cy="20" r="12" fill="${free ? GR : '#C9D7E6'}"/><text x="${x + 30}" y="25" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${free ? '✓' : '✗'}</text></g></g>`).join('')}</svg>`,
+  };
+  const TUBE_FILL = { water: '#CFE8F5', cow: '#FAFAF7', lactase: '#FAF5E8', low: '#F6F2E6', free: '#F2EEE4' };
+  // מבחנה עם מקלון. changed: הריבוע בקצה המקלון ירוק. dip: המקלון נטבל באנימציה (במסך ההצלחה)
+  function tubeSvg(k, num, changed, dip, i = 0) {
+    return `<svg class="tube ${dip ? 'dipping' : ''}" style="--i:${i}" viewBox="0 0 44 120" aria-hidden="true"><path d="M8 6H36V96a14 14 0 0 1-28 0z" fill="#fff" stroke="#0B2545" stroke-width="2.5"/><path d="M10 40H34V96a12 12 0 0 1-24 0z" fill="${TUBE_FILL[k]}"/>
+      ${changed || dip ? `<g class="tstrip"><rect x="18" y="14" width="8" height="58" rx="2" fill="#fff" stroke="#0B2545" stroke-width="1.5"/><rect class="tpad ${changed ? 'on' : ''}" x="19.5" y="58" width="5" height="12" fill="${changed ? '#0FA968' : '#DCEFFB'}"/></g>` : ''}
+      <text x="22" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#0B2545" stroke="#fff" stroke-width="4" paint-order="stroke">${num}</text></svg>`;
+  }
+  function labBrief(D) {
+    return `<div class="labcards">${D.brief.map(c => c.chat
+      ? `<article class="card info dan">${ART.avatar('dani')}<div><h2>${esc(c.h)}</h2><div class="typing5" aria-hidden="true"><i></i><i></i><i></i></div><p class="bubble">${gloss(c.p)}</p></div></article>`
+      : `<article class="card info">${LAB_ART[c.art] || ''}<h2>${esc(c.h)}</h2><p>${gloss(c.p)}</p></article>`).join('')}</div>`;
+  }
+  function task5() {
+    const D = SD(5), st = S.stations[5];
+    const pred = st.data.pred = st.data.pred || Array(D.tubes.length).fill(0);
+    const res = st.data.res = st.data.res || Array(D.tubes.length).fill(0);
+    const row = (arr, name, i, yes, no) => `<div class="seg mini" role="radiogroup" aria-label="${name} למבחנה ${i + 1}">${[[1, yes], [2, no]].map(([v, l]) =>
+      `<label><input type="radio" name="${name}${i}" value="${v}" ${arr[i] === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
+    const predDone = pred.every(Boolean), resDone = res.every(Boolean);
+    return `<div class="card labsheet">
+      <p class="labstep"><b>1</b>${esc(D.predictInst)}</p>
+      <div class="tubes">${D.tubes.map(([k, name, note], i) => `<div class="tubecard">${tubeSvg(k, i + 1, false)}<div class="tmeta"><b>${i + 1}. ${esc(name)}</b><small>${esc(note)}</small>
+        ${row(pred, 'p', i, 'ישתנה', 'לא ישתנה')}</div></div>`).join('')}</div>
+      <div class="labgate ${predDone ? '' : 'off'}" id="g2">
+        <p class="labstep"><b>2</b>לכו לשולחן המעבדה ובדקו:</p>
+        <ol class="labol">${D.testSteps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+        <p class="labstep"><b>3</b>${esc(D.resultInst)}</p>
+        <div class="tubes">${D.tubes.map(([k, name], i) => `<div class="tubecard ${res[i] === 1 ? 'pos' : ''}">${tubeSvg(k, i + 1, res[i] === 1)}<div class="tmeta"><b>${i + 1}. ${esc(name)}</b>
+          ${row(res, 'r', i, 'השתנה', 'לא השתנה')}</div></div>`).join('')}</div>
+      </div>
+      <div class="labgate ${resDone ? '' : 'off'}" id="g3">
+        <p class="labstep"><b>4</b>${esc(D.surprise.h)}</p>
+        <p>${gloss(D.surprise.p)}</p>
+        <div class="ingr"><small>רשימת הרכיבים: חלב ללא פרה</small><p>${esc(D.surprise.label).replace(esc(D.surprise.key), `<mark>${esc(D.surprise.key)}</mark>`)}</p></div>
+        <details class="reveal5"><summary>מה זה דקסטרוז?</summary><div class="eq5"><span class="chip5">דקסטרוז</span><b>=</b><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#1E88E5" stroke="#0B2545" stroke-width="2.5"/></svg><span class="chip5 blue">גלוקוז</span></div><p>${esc(D.surprise.reveal)}</p></details>
+      </div></div>`;
+  }
+  function bind5() {
+    const st = S.stations[5];
+    $$('.labsheet input[type=radio]').forEach(r => r.addEventListener('change', () => {
+      const arr = r.name[0] === 'p' ? st.data.pred : st.data.res, i = +r.name.slice(1);
+      arr[i] = +r.value; saveLocal();
+      if (r.name[0] === 'r') { const card = r.closest('.tubecard'); card.querySelector('.tube').outerHTML = tubeSvg(SD(5).tubes[i][0], i + 1, arr[i] === 1); card.classList.toggle('pos', arr[i] === 1); }
+      $('#g2').classList.toggle('off', !st.data.pred.every(Boolean));
+      const g3 = $('#g3'), was = g3.classList.contains('off');
+      g3.classList.toggle('off', !st.data.res.every(Boolean));
+      if (was && !g3.classList.contains('off')) { g3.classList.add('scan'); g3.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }
+    }));
   }
 
   /* ----- הצלחה ----- */
@@ -847,14 +911,15 @@
     }
     if (n === 3) anim = `<div class="linebox">${ART.line}</div>${st.codeText ? `<p class="term">${esc(st.codeText)} מדויקת</p>` : ''}`;
     if (n === 4) anim = `<div class="gelwrap small">${laneHead()}${gelSvg(null, true)}</div>`;
+    if (n === 5) anim = `<div class="rack done">${SD(5).tubes.map(([k], i) => tubeSvg(k, i + 1, (S.stations[5].data.res || [])[i] === 1, true, i)).join('')}</div>`;
     app.innerHTML = `<section class="screen station success">
       <div class="biglock">${ART.lock(false)}</div>
       ${anim}
-      ${stamp(`ראיה ${n} פוענחה`, 'teal tilt land')}
+      ${stamp(`ראיה ${pos(n)} פוענחה`, 'teal tilt land')}
       <p class="summary">${esc(D.summary)}</p>
-      <button class="btn" id="cont">${n < 4 ? 'חזרה ללוח הראיות' : 'לכתיבת פסק הדין'}${ART.ui.next}</button></section>`;
+      <button class="btn" id="cont">${n !== LAST ? 'חזרה ללוח הראיות' : 'לכתיבת פסק הדין'}${ART.ui.next}</button></section>`;
     requestAnimationFrame(() => requestAnimationFrame(() => { const l = $('.biglock .lock'); if (l) l.classList.add('open'); }));
-    $('#cont').onclick = () => n < 4 ? go('board', { phase: 'task' }) : go('verdict', { phase: 'task' });
+    $('#cont').onclick = () => n !== LAST ? go('board', { phase: 'task' }) : go('verdict', { phase: 'task' });
   }
 
   /* ================= 7. פסק הדין ================= */
@@ -867,7 +932,7 @@
     const seg = (name, opts) => `<div class="seg" role="radiogroup">${opts.map(o => `<label><input type="radio" name="${name}" value="${o}" ${V[name] === o ? 'checked' : ''}><span>${o}</span></label>`).join('')}</div>`;
     app.innerHTML = `<section class="screen verdict">${V.sent ? '' : backRow('חזרה ללוח הראיות')}
       <h1>הראיות שלכם</h1>
-      <div class="evs">${[1, 2, 3, 4].map(n => `<details class="ev"><summary><span class="tagnum">ראיה ${n}</span>${esc(SD(n).title)}</summary><p>${esc(SD(n).summary)}</p></details>`).join('')}</div>
+      <div class="evs">${ORD.map(n => `<details class="ev"><summary><span class="tagnum">ראיה ${pos(n)}</span>${esc(SD(n).title)}</summary><p>${esc(SD(n).summary)}</p></details>`).join('')}</div>
       <form class="paper legal" id="vf" novalidate>
         <h2>פסק הדין של צוות ${esc(S.name)}</h2>
         <fieldset><legend>1. בית הקפה</legend>${seg('cafe', C.verdict.cafe)}${reasons('cafe')}<label class="field"><span>${MS() ? 'עוד משהו? <small>(לא חובה)</small>' : 'כי…'}</span><textarea id="cafeWhy" rows="2" maxlength="400">${esc(V.cafeWhy)}</textarea></label></fieldset>
@@ -936,7 +1001,8 @@
       <div class="wa-mini"><div class="wa-head">${ART.avatar('noa')}<div class="wa-who"><b>נועה</b><span>מחוברת</span></div></div>
         <div class="wa-body"><div class="msg mom"><div class="bub">${esc(C.exit.thanks)}<span class="meta"><bdi>16:20</bdi></span></div></div></div></div>
       <h1>התשובה נשלחה. תודה!</h1><p class="lead">התיק של צוות ${esc(S.name)} נסגר.</p>
-      ${S.code ? '' : '<button class="btn ghost" id="again">משחק חדש</button>'}</section>`;
+      ${S.code ? '' : '<button class="btn ghost" id="again">משחק חדש</button>'}
+      ${window.BRAND ? `<p class="brandfoot"><img src="${BRAND.icon}" alt="">${esc(BRAND.alt)}</p>` : ''}</section>`;
     sfx('msg');
     const a = $('#again'); if (a) a.onclick = resetGame;
   }
