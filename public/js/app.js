@@ -953,9 +953,10 @@
       <div class="evs">${ORD.map(n => `<details class="ev"><summary><span class="tagnum">ראיה ${pos(n)}</span>${esc(SD(n).title)}</summary><p>${esc(SD(n).summary)}</p></details>`).join('')}</div>
       <form class="paper legal" id="vf" novalidate>
         <h2>פסק הדין של צוות ${esc(S.name)}</h2>
-        <fieldset><legend>1. בית הקפה</legend>${seg('cafe', C.verdict.cafe)}${reasons('cafe')}<label class="field"><span>${MS() ? 'עוד משהו? <small>(לא חובה)</small>' : 'כי…'}</span><textarea id="cafeWhy" rows="2" maxlength="400">${esc(V.cafeWhy)}</textarea></label></fieldset>
-        <fieldset><legend>2. אמא של נועה</legend>${seg('mom', C.verdict.mom)}${reasons('mom')}<label class="field"><span>${MS() ? 'עוד משהו? <small>(לא חובה)</small>' : 'כי…'}</span><textarea id="momWhy" rows="2" maxlength="400">${esc(V.momWhy)}</textarea></label></fieldset>
-        <fieldset><legend>3. מה צריך לכתוב בתפריט</legend>${chalk(`<textarea id="menu" class="chalk-in" rows="3" maxlength="140" placeholder="${MS() ? esc(C.ms.menuPlaceholder) : 'כתבו כאן את השלט החדש…'}" aria-label="מה צריך לכתוב בתפריט">${esc(V.menu)}</textarea>${ART.cup}`)}</fieldset>
+        <p class="vq">${esc(C.verdict.q)}</p>
+        <fieldset><legend>${esc(C.verdict.claim1)}</legend>${seg('cafe', C.verdict.cafe)}${reasons('cafe')}<label class="field"><span>${MS() ? 'עוד משהו? <small>(לא חובה)</small>' : 'כי…'}</span><textarea id="cafeWhy" rows="2" maxlength="400">${esc(V.cafeWhy)}</textarea></label></fieldset>
+        <fieldset><legend>${esc(C.verdict.claim2)}</legend>${seg('mom', C.verdict.mom)}${reasons('mom')}<label class="field"><span>${MS() ? 'עוד משהו? <small>(לא חובה)</small>' : 'כי…'}</span><textarea id="momWhy" rows="2" maxlength="400">${esc(V.momWhy)}</textarea></label></fieldset>
+        <fieldset><legend>מה צריך לכתוב בתפריט</legend>${chalk(`<textarea id="menu" class="chalk-in" rows="3" maxlength="140" placeholder="${MS() ? esc(C.ms.menuPlaceholder) : 'כתבו כאן את השלט החדש…'}" aria-label="מה צריך לכתוב בתפריט">${esc(V.menu)}</textarea>${ART.cup}`)}</fieldset>
         <p class="err" id="verr" role="alert"></p>
         <button class="btn" type="submit">חתמו ושלחו למעבדה</button>
         <div class="signed" id="signed" hidden>${stamp('נחתם ונשלח', 'red tilt land big')}</div>
