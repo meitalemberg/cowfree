@@ -182,7 +182,7 @@ input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px r
 .a-strip .dip { animation: dip5loop 4.5s ease-in-out infinite; }
 @keyframes dip5loop { 0%, 8% { transform: translateY(-44px); } 28%, 76% { transform: none; } 92%, 100% { transform: translateY(-44px); } }
 .a-strip .pad.turn { animation: turn5 4.5s infinite; }
-@keyframes turn5 { 0%, 38% { fill: #DCEFFB; } 48%, 84% { fill: #0FA968; } 94%, 100% { fill: #DCEFFB; } }
+@keyframes turn5 { 0%, 38% { fill: #F2C230; } 48%, 84% { fill: #0FA968; } 94%, 100% { fill: #F2C230; } }
 .a-strip .verdict { animation: verdict5 4.5s infinite; }
 @keyframes verdict5 { 0%, 46% { opacity: 0; } 54%, 84% { opacity: 1; } 94%, 100% { opacity: 0; } }
 
@@ -197,7 +197,7 @@ input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px r
 .tubecard { transition: background .35s, box-shadow .35s; }
 .tubecard.pos { background: var(--green-l); box-shadow: inset 0 0 0 1.5px rgba(15, 169, 104, .4); }
 .tpad.on { animation: padfill .8s ease-out; }
-@keyframes padfill { from { fill: #DCEFFB; } }
+@keyframes padfill { from { fill: #F2C230; } }
 .tube .tstrip { animation: enter .4s var(--ease) backwards; }
 .tube.dipping .tstrip { animation: dip5 .6s var(--ease) calc(var(--i) * .25s + .3s) backwards; }
 .tube.dipping .tpad.on { animation: padfill .6s ease-out calc(var(--i) * .25s + .9s) backwards; }

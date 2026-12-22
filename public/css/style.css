@@ -597,6 +597,10 @@ svg .bub.b2 { animation-delay: .4s; } svg .bub.b3 { animation-delay: .8s; }
 .tmeta small { color: var(--sub); font-size: 13px; }
 .seg.mini span { min-height: 40px; font-size: 15px; }
 .labgate.off { opacity: .35; pointer-events: none; filter: grayscale(1); }
+.legend5 { display: flex; flex-wrap: wrap; gap: 8px 16px; font-weight: 700; font-size: 15px; }
+.legend5 span { display: inline-flex; align-items: center; gap: 6px; }
+.sw5 { width: 16px; height: 20px; border-radius: 3px; border: 1.5px solid var(--night); display: inline-block; }
+.sw5.y { background: #F2C230; } .sw5.g { background: #0FA968; }
 .labol { margin: 0; padding-inline-start: 22px; display: grid; gap: 2px; }
 .ingr { background: #fff; border: 1.5px dashed var(--sub); border-radius: 12px; padding: 10px 12px; }
 .ingr small { color: var(--sub); font-weight: 700; }
@@ -604,5 +608,5 @@ svg .bub.b2 { animation-delay: .4s; } svg .bub.b3 { animation-delay: .8s; }
 .ingr mark { background: var(--amber); color: var(--night); padding: 0 4px; border-radius: 4px; font-weight: 700; }
 .reveal5 summary { cursor: pointer; font-weight: 700; color: var(--teal-d); }
 .reveal5 p { margin: 6px 0 0; }
-.rack { display: flex; justify-content: center; gap: 10px; }
+.rack { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
 .rack .tube { width: 38px; height: 104px; }

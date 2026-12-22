@@ -865,15 +865,15 @@
         <path d="M${x - 30} 58H${x + 30}V118a12 12 0 0 1-12 12H${x - 18}a12 12 0 0 1-12-12z" fill="#F4F9FF" stroke="${NV}" stroke-width="2.5"/>
         ${free ? `<circle cx="${x - 12}" cy="108" r="8" fill="${BL}" stroke="${NV}" stroke-width="1.5"/><circle cx="${x + 12}" cy="98" r="8" fill="${GR}" stroke="${NV}" stroke-width="1.5"/><circle cx="${x + 6}" cy="118" r="8" fill="${BL}" stroke="${NV}" stroke-width="1.5"/>`
                 : `<path d="M${x - 10} 106H${x + 10}" stroke="${NV}" stroke-width="2.5"/><circle cx="${x - 12}" cy="106" r="8" fill="${BL}" stroke="${NV}" stroke-width="1.5"/><circle cx="${x + 12}" cy="106" r="8" fill="${GR}" stroke="${NV}" stroke-width="1.5"/>`}
-        <g class="dip"><rect x="${x - 6}" y="4" width="12" height="96" rx="2" fill="#fff" stroke="${NV}" stroke-width="2"/><rect class="pad ${free ? 'turn' : ''}" x="${x - 4}" y="82" width="8" height="14" fill="#DCEFFB"/></g>
+        <g class="dip"><rect x="${x - 6}" y="4" width="12" height="96" rx="2" fill="#fff" stroke="${NV}" stroke-width="2"/><rect class="pad ${free ? 'turn' : ''}" x="${x - 4}" y="82" width="8" height="14" fill="#F2C230"/></g>
         <text x="${x}" y="147" text-anchor="middle" font-size="12" font-weight="700" fill="${NV}">${free ? 'גלוקוז חופשי' : 'לקטוז שלם'}</text>
         <g class="verdict ${free ? 'yes' : 'no'}"><circle cx="${x + 30}" cy="20" r="12" fill="${free ? GR : '#C9D7E6'}"/><text x="${x + 30}" y="25" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${free ? '✓' : '✗'}</text></g></g>`).join('')}</svg>`,
   };
-  const TUBE_FILL = { water: '#CFE8F5', cow: '#FAFAF7', lactase: '#FAF5E8', low: '#F6F2E6', free: '#F2EEE4' };
+  const TUBE_FILL = { water: '#CFE8F5', glucose: '#E6F4FB', lactose: '#EEF1F6', cow: '#FAFAF7', lactase: '#FAF5E8', low: '#F6F2E6', free: '#F2EEE4' };
   // מבחנה עם מקלון. changed: הריבוע בקצה המקלון ירוק. dip: המקלון נטבל באנימציה (במסך ההצלחה)
   function tubeSvg(k, num, changed, dip, i = 0) {
     return `<svg class="tube ${dip ? 'dipping' : ''}" style="--i:${i}" viewBox="0 0 44 120" aria-hidden="true"><path d="M8 6H36V96a14 14 0 0 1-28 0z" fill="#fff" stroke="#0B2545" stroke-width="2.5"/><path d="M10 40H34V96a12 12 0 0 1-24 0z" fill="${TUBE_FILL[k]}"/>
-      ${changed || dip ? `<g class="tstrip"><rect x="18" y="14" width="8" height="58" rx="2" fill="#fff" stroke="#0B2545" stroke-width="1.5"/><rect class="tpad ${changed ? 'on' : ''}" x="19.5" y="58" width="5" height="12" fill="${changed ? '#0FA968' : '#DCEFFB'}"/></g>` : ''}
+      ${changed || dip ? `<g class="tstrip"><rect x="18" y="14" width="8" height="58" rx="2" fill="#fff" stroke="#0B2545" stroke-width="1.5"/><rect class="tpad ${changed ? 'on' : ''}" x="19.5" y="58" width="5" height="12" fill="${changed ? '#0FA968' : '#F2C230'}"/></g>` : ''}
       <text x="22" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#0B2545" stroke="#fff" stroke-width="4" paint-order="stroke">${num}</text></svg>`;
   }
   function labBrief(D) {
@@ -883,21 +883,23 @@
   }
   function task5() {
     const D = SD(5), st = S.stations[5];
-    const pred = st.data.pred = st.data.pred || Array(D.tubes.length).fill(0);
-    const res = st.data.res = st.data.res || Array(D.tubes.length).fill(0);
+    const fit = a => (a && a.length === D.tubes.length) ? a : Array(D.tubes.length).fill(0);
+    const pred = st.data.pred = fit(st.data.pred);
+    const res = st.data.res = fit(st.data.res);
     const row = (arr, name, i, yes, no) => `<div class="seg mini" role="radiogroup" aria-label="${name} למבחנה ${i + 1}">${[[1, yes], [2, no]].map(([v, l]) =>
       `<label><input type="radio" name="${name}${i}" value="${v}" ${arr[i] === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
     const predDone = pred.every(Boolean), resDone = res.every(Boolean);
     return `<div class="card labsheet">
       <p class="labstep"><b>1</b>${esc(D.predictInst)}</p>
       <div class="tubes">${D.tubes.map(([k, name, note], i) => `<div class="tubecard">${tubeSvg(k, i + 1, false)}<div class="tmeta"><b>${i + 1}. ${esc(name)}</b><small>${esc(note)}</small>
-        ${row(pred, 'p', i, 'ישתנה', 'לא ישתנה')}</div></div>`).join('')}</div>
+        ${row(pred, 'p', i, 'ירוק', 'צהוב')}</div></div>`).join('')}</div>
       <div class="labgate ${predDone ? '' : 'off'}" id="g2">
         <p class="labstep"><b>2</b>לכו לשולחן המעבדה ובדקו:</p>
         <ol class="labol">${D.testSteps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+        <div class="legend5" aria-label="מקרא צבעים"><span><i class="sw5 y"></i>צהוב: אין גלוקוז</span><span><i class="sw5 g"></i>ירוק: יש גלוקוז</span></div>
         <p class="labstep"><b>3</b>${esc(D.resultInst)}</p>
         <div class="tubes">${D.tubes.map(([k, name], i) => `<div class="tubecard ${res[i] === 1 ? 'pos' : ''}">${tubeSvg(k, i + 1, res[i] === 1)}<div class="tmeta"><b>${i + 1}. ${esc(name)}</b>
-          ${row(res, 'r', i, 'השתנה', 'לא השתנה')}</div></div>`).join('')}</div>
+          ${row(res, 'r', i, 'ירוק', 'צהוב')}</div></div>`).join('')}</div>
       </div>
       <div class="labgate ${resDone ? '' : 'off'}" id="g3">
         <p class="labstep"><b>4</b>${esc(D.surprise.h)}</p>
