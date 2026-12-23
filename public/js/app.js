@@ -894,7 +894,7 @@
       <div class="tubes">${D.tubes.map(([k, name, note], i) => `<div class="tubecard">${tubeSvg(k, i + 1, false)}<div class="tmeta"><b>${i + 1}. ${esc(name)}</b><small>${esc(note)}</small>
         ${row(pred, 'p', i, 'ירוק', 'צהוב')}</div></div>`).join('')}</div>
       <div class="labgate ${predDone ? '' : 'off'}" id="g2">
-        <p class="labstep"><b>2</b>בדקו במבחנות שבמגש שלכם:</p>
+        <p class="labstep"><b>2</b>בדקו במבחנות שבמגש:</p>
         <ol class="labol">${D.testSteps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
         <div class="legend5" aria-label="מקרא צבעים"><span><i class="sw5 y"></i>צהוב: אין גלוקוז</span><span><i class="sw5 g"></i>ירוק: יש גלוקוז</span></div>
         <p class="labstep"><b>3</b>${esc(D.resultInst)}</p>
